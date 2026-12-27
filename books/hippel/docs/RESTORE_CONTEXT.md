@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27 (Kaggle v3 queued with post-push code defects identified; corrected v4 source staged and verified, not yet pushed)  
+**Last updated:** 2026-12-27 (Kaggle v3 COMPLETE but blocked before provider call; no audio generated; corrected v4 source staged, not pushed)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
@@ -50,12 +50,12 @@ The metadata template intentionally contains an empty `dataset_sources`. The two
 - Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version **3**, private.
 - Task run ID embedded in the uploaded notebook: `5a6b7c8d-9012-4e3f-a456-7890abcdef12`.
 - Push: `kaggle kernels push -p .devcoveer/runtime-tmp/hippel-audiobook-launch-20261227 -t 2400`, through `kaggle_cli(project="regional-knowledge-base")`; response: `Kernel version 3 successfully pushed`.
-- Immediate `kernels status` read-back repeatedly returned `KernelWorkerStatus.QUEUED`. No terminal execution result has yet been observed; do not describe the notebook as RUNNING or COMPLETE.
+- Immediate status reads first returned `QUEUED`; later read-back returned `KernelWorkerStatus.COMPLETE`. Kaggle `lastRunTime` advanced to `2026-12-27T14:35:51.440000Z`.
 - The latest `kernels pull` from Kaggle read back the uploaded notebook source: 19,282 bytes, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`. Metadata read-back confirms the stable target slug and `is_private=true`.
 - §2 source validation passed: 422 words / 8 paragraphs. Post-push review found that v3 is not executable for audio: `SYSTEM_INSTRUCTION` is undefined, the prompt uses literal backslash-n sequences, and `provider_call_attempted` is set before the failing function. If the dedicated secret is present, v3 raises `NameError` before opening the Live session; if absent, it writes the missing-secret receipt. It cannot generate audio.
 - Corrected v4 source is committed in `book/hippel` (notebook commit `f6fcb4d7ac612c2c319b110877503d74f355f676`, blob `d2588ae7500e892e0d70e4ba60b5013a49b337ef`) and staged locally at `.devcoveer/runtime-tmp/hippel-audiobook-v4-stage-20261227/`. Static/runtime-free validation passed: system instruction defined and referenced, actual prompt newlines, 422 words / 8 paragraphs, dedicated Secret alias, one Live session. v4 has not been pushed because v3 remains QUEUED.
-- v3 uses the dedicated Kaggle Secret alias `AUDIOBOOKS_GEMINI_API_KEY` through `kaggle_secrets.UserSecretsClient`. It deliberately does not inspect or fall back to `GEMINI_API_KEY`, `GOOGLE_API_KEY`, or credentials assigned to other products. Secret presence and provider-call outcome remain UNKNOWN until Kaggle executes the notebook.
-- Expected terminal artifacts: `run_receipt.json`, `hippel_section_02_live_raw.wav`, optional `hippel_section_02_live.flac`, and `hippel_section_02_live_transcript.txt`.
+- v3 used only `AUDIOBOOKS_GEMINI_API_KEY`. Its terminal receipt reports `secret_available=false`, `secret_lookup_error_type=ConnectionError`, `provider_call_attempted=false`, `audio_generated=false`. The lookup failure does not distinguish an absent alias from an unavailable Kaggle Secrets service. No fallback to another product key was attempted.
+- Output download contained only `run_receipt.json` (931 bytes, SHA-256 `91d95e538c2f462721d88d106754f50136ce34990d6de6dd1becbcc8593b2f45`) and the Kaggle log (9,937 bytes, SHA-256 `7ca42e7f2ae9bd68538d011df731604f28dfec587aff390f29b455a04a8016d5`). WAV, FLAC and transcript are absent.
 - Durable receipt: [`2026-12-27-kaggle-live-pilot-v3.json`](../runs/2026-12-27-kaggle-live-pilot-v3.json), commit `876224a4f3708efb3ba446c9c5481cf26b931c9a`.
 
 ### Historical v2 preflight (zigomaro)
@@ -291,7 +291,7 @@ This is a one-shot, dedicated-secret pilot requested to establish an actual Kagg
 - DevCoveer project route: `regional-knowledge-base`; official CLI reported profile and username `zigomaro`.
 - Push result: exit code 0; `Kernel version 3 successfully pushed`.
 - Post-push `kernels pull` read-back: 19,282-byte notebook, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`; metadata retains the exact stable kernel slug and `is_private=true`.
-- Status at 2026-12-27 16:25 CEST: `KernelWorkerStatus.QUEUED` on repeated reads. It has not yet reached a terminal state in the evidence available to this handoff.
+- Status changed from `QUEUED` to `KernelWorkerStatus.COMPLETE`; terminal result was blocked before Gemini and produced no audio.
 - Receipt: [v3 launch receipt](../runs/2026-12-27-kaggle-live-pilot-v3.json).
 
 ### v3 execution behavior
@@ -304,8 +304,9 @@ This is a one-shot, dedicated-secret pilot requested to establish an actual Kagg
 
 ### Current unresolved state
 
-- Kaggle accepted and saved v3, but repeated status reads still return `QUEUED`; no terminal output has been downloaded.
-- A post-push source review identified defects (see above). v3 cannot produce audio. Its `provider_call_attempted` field is not reliable because it is set before the `NameError` site; do not infer a provider call from that flag.
-- Corrected v4 is committed and staged; it has not been pushed. Wait for the exact v3 kernel to reach terminal status or otherwise be explicitly reconciled before pushing v4. Do not create overlapping kernel versions while v3 is queued.
-- The dedicated Secret alias remains `AUDIOBOOKS_GEMINI_API_KEY`; its presence has not been observed because v3 has not begun execution. If absent, configure that alias in Kaggle notebook Secrets; do not paste a key into chat and do not substitute a key belonging to another product.
+- Kaggle accepted and saved v3; it later reached `KernelWorkerStatus.COMPLETE`.
+- Its receipt establishes: `secret_available=false`, `secret_lookup_error_type=ConnectionError`, `provider_call_attempted=false`, `audio_generated=false`. The only downloaded files are receipt and log; no audio or transcript exists. This is the verified terminal outcome.
+- The execution log also contains a notebook serialization/export error: markdown cells were augmented with code-cell-only `execution_count` and `outputs` fields. The next source revision must preserve nbformat cell schemas.
+- Corrected v4 is committed and staged but not pushed. It fixes the missing `SYSTEM_INSTRUCTION` definition and literal-newline prompt defect; the staging builder must also avoid adding `execution_count`/`outputs` to markdown cells. Do not report v4 as launched.
+- The dedicated Secret lookup error must be resolved. Verify the alias is configured and readable in the notebook's Kaggle environment without showing its value. Do not paste a key into chat or substitute a key assigned to another product.
 - The shared `audiobooks` resource-control consumer and numeric model-specific policy rows are still not deployed by this pilot. v3/v4 one-shot notebook runs must not be presented as production quota enrollment.
