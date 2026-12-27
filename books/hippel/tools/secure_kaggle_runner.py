@@ -287,6 +287,9 @@ def main() -> int:
             if len(wheels) != 1:
                 raise RuntimeError("private_sdk_wheel_build_ambiguous")
             wheel_bytes = wheels[0].read_bytes()
+            wheel_sha256 = hashlib.sha256(wheel_bytes).hexdigest()
+            if wheel_sha256 != "da0658c71e3107f679ab984406571afecdb4d15f6e2f3cf6bdef086f6d5b1ea5":
+                raise RuntimeError("private_sdk_wheel_sha256_mismatch")
 
             dataset_refs.append(f"{owner}/{cipher_slug}")
             cipher_ref = create_dataset(
@@ -402,7 +405,7 @@ def main() -> int:
         "private_sdk": {
             "source_head": sdk_head,
             "version": "0.1.14",
-            "wheel_sha256": hashlib.sha256(wheel_bytes).hexdigest() if "wheel_bytes" in locals() else None,
+            "wheel_sha256": wheel_sha256 if "wheel_sha256" in locals() else None,
         },
         "provider_call_authorized_by_notebook_preflight": False,
         "output_directory": str(output_dir) if output_dir else None,
