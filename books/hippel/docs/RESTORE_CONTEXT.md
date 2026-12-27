@@ -310,3 +310,44 @@ This is a one-shot, dedicated-secret pilot requested to establish an actual Kagg
 - Corrected v4 is committed and staged but not pushed. It fixes the missing `SYSTEM_INSTRUCTION` definition and literal-newline prompt defect; the staging builder must also avoid adding `execution_count`/`outputs` to markdown cells. Do not report v4 as launched.
 - The dedicated Secret lookup error must be resolved. Verify the alias is configured and readable in the notebook's Kaggle environment without showing its value. Do not paste a key into chat or substitute a key assigned to another product.
 - The shared `audiobooks` resource-control consumer and numeric model-specific policy rows are still not deployed by this pilot. v3/v4 one-shot notebook runs must not be presented as production quota enrollment.
+
+
+## 15. Direct Kaggle Live pilot versions 5–7 — 2026-12-27
+
+This section supersedes the stale §14 statements that corrected v4 was only staged/not pushed. The corrected notebook was pushed and executed on the intended account.
+
+### Correct-account launches and terminal receipts
+
+- Target: private kernel `zigomaro/hippel-gemini-live-audiobook-lab`, using DevCoveer `kaggle_cli(project="regional-knowledge-base")`; all three pushes report profile/username `zigomaro`.
+- Version 5 task `d50f4ad8-f721-4b1f-84d0-77b9c9b8ba72`; version 6 task `9c2f31a8-e1f0-4b2e-8d7a-6c2f9e10a4b7`; version 7 task `a7193eaf-7e66-4537-85bf-4c3a9d8b63c2`.
+- All three were accepted by Kaggle, executed, and reached `KernelWorkerStatus.COMPLETE`. The transient `QUEUED` state on v5 eventually advanced to `RUNNING` and `COMPLETE`; do not interpret a post-push QUEUED state as execution.
+- v5–v7 all preserve the source identity for §2 «Семья»: 422 words, 8 paragraphs.
+- Notebook serialization is fixed: `nbformat.validate` passes; all 9 cells are structurally valid; code cells compile; Kaggle `nbconvert` now exports the notebook and HTML without the previous invalid Markdown-cell error.
+
+### The remaining failure is Kaggle User Secrets API, not notebook execution
+
+- The only alias checked is `AUDIOBOOKS_GEMINI_API_KEY`; no general/other-product key fallback is used.
+- v5 exposed `ConnectionError: Connection error trying to communicate with service`.
+- v6 inspected the safe exception chain and proved the wrapped root is `HTTPError 400`.
+- v7 inspected the response safely: HTTP 400, empty response body (0 bytes), no response payload or useful server message. The specific server-side 400 reason is therefore **UNKNOWN**.
+- Kaggle's current `kaggle_web_client.py` catches `URLError` before `HTTPError`, causing HTTP responses such as 400 to be surfaced as the generic `ConnectionError`. This is a Kaggle client wrapper behavior; it is not evidence that the secret is absent.
+- Do not classify this as HTTP 429/rate limiting. It is not proven that the alias is absent; it is also not proven that it is attached to this exact kernel. The root response body was empty.
+- Kaggle's official CLI documentation says User Secrets have **no CLI support**: they must be created/selected and attached in the Kaggle Notebook Editor via **Add-ons → Secrets**. This account-side setting cannot be repaired through the available CLI.
+- The notebook's safe diagnostic receipts do not expose the secret value, request body, or raw HTTP response body.
+
+### Actual product result
+
+- v5 receipt SHA-256 `24d75cbe81ca29cced2cbc498159e9e8a218ec4d9f251d15e0833ebb96d91ea3`; log SHA-256 `a6768ff1f31e751ca88136d2a4d1755e6330bf221a74580ac4914f5b0b7ec7eb`.
+- v6 receipt SHA-256 `70aea8d5cdd1fed25d0b4b43ccc0e5694fe5c9d6d8a99fb15db2f4fce3b08307`; log SHA-256 `200ef7b2db6b3a8330c50315e8321057d768e8fe7d13edf57e8e84153541bd2d`.
+- v7 receipt SHA-256 `8e5df0c393671f6abea683d0adc60384f3a06268f0b2953c754f344bbe862555`; log SHA-256 `3728716d0558a0be9eefea2819ae0baf4902bc6b2b72a65d23101d025754fd77`.
+- Each version produced only `run_receipt.json` and the notebook log. None produced `hippel_section_02_live_raw.wav`, `hippel_section_02_live.flac`, or the transcript.
+- Every receipt has `provider_call_attempted=false` and `audio_generated=false`. There was no Gemini Live request and no listening review. **Test audio is not ready.**
+
+### Next action — do not keep spending notebook runs
+
+1. In Kaggle Notebook Editor for this exact private kernel, open **Add-ons → Secrets**. Confirm that `AUDIOBOOKS_GEMINI_API_KEY` exists and is attached/enabled for this notebook. Do not paste the secret into chat, repo, notebook code or logs.
+2. If it is attached already, the empty-body HTTP 400 is a Kaggle Secrets service/API issue; resolve that account/service error before another run rather than generating more blocked versions.
+3. Only after the alias is demonstrably attached/readable, launch one new version via `regional-knowledge-base`, verify the receipt and actual WAV/FLAC/transcript, then perform listening review.
+4. Keep the shared `ai-resource-control` admission separate. Do not substitute keys owned by events-bot/projects-hub or bypass provider admission.
+
+Machine-readable evidence: [v5–v7 pilot receipt](../runs/2026-12-27-kaggle-live-pilot-v5-v7.json).
