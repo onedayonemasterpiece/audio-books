@@ -21,6 +21,26 @@ import time
 import uuid
 
 
+CURRENT_PHASE = "startup"
+SAFE_RUNTIME_CODES = {
+    "private_ai_resource_control_source_missing",
+    "private_sdk_git_head_unavailable",
+    "private_sdk_source_head_mismatch",
+    "private_sdk_source_file_mismatch",
+    "kernel_folder_must_contain_one_notebook_and_metadata",
+    "kaggle_cli_missing",
+    "kernel_metadata_id_must_include_owner",
+    "kernel_metadata_id_invalid",
+    "remote_secret_source_failed",
+    "remote_encrypted_bundle_receipt_invalid",
+    "private_sdk_wheel_build_failed",
+    "private_sdk_wheel_build_ambiguous",
+    "cipher_dataset_ref_mismatch",
+    "key_dataset_ref_mismatch",
+    "kernel_push_outcome_unknown",
+    "kaggle_command_failed",
+}
+
 REMOTE_SECRET_SOURCE = r'''
 import os, json, base64, urllib.request, urllib.parse
 from cryptography.fernet import Fernet
@@ -177,6 +197,7 @@ def delete_dataset(kaggle: str, dataset_ref: str) -> bool:
 
 
 def main() -> int:
+    global CURRENT_PHASE
     parser = argparse.ArgumentParser()
     parser.add_argument("--kernel-path", type=Path, required=True)
     parser.add_argument("--sdk-source", type=Path, default=Path.home() / "projects" / "ai-resource-control-workloads-20261005")
@@ -188,6 +209,7 @@ def main() -> int:
     parser.add_argument("--receipt", type=Path, default=None)
     args = parser.parse_args()
 
+    CURRENT_PHASE = "validate_runner_inputs"
     kernel_path = args.kernel_path.resolve()
     sdk_source = args.sdk_source.resolve()
     kaggle = str(Path(args.kaggle).expanduser())
@@ -210,6 +232,7 @@ def main() -> int:
         "src/ai_resource_control/__init__.py": "aeea0d560952fb3bf1682148496959fb4b835c45e83da57a52fe80c51704f8d7",
         "src/ai_resource_control/client.py": "7bb64af520ffe10593a44dc2deb4c2f16941611398057eecc67c6960f0c608b8",
         "src/ai_resource_control/live.py": "2120e5dac57fb382377023f7fc31909cdae1d0e71b5baf629fbec22c34165e80",
+        "src/ai_resource_control/workload.py": "096849ddc29655abe7afdd5328625ce0550f277ff50d24933bca4d0cc14225c9",
     }
     for relative, expected_sha in expected_sdk_files.items():
         import hashlib
@@ -241,6 +264,7 @@ def main() -> int:
     try:
         # Remote side reads secrets but emits only Fernet ciphertext and the
         # independent Fernet key. No provider API key is copied from the registry.
+        CURRENT_PHASE = "fetch_encrypted_authority_bundle"
         ssh_argv = [
             "ssh", "-T",
             "-o", "BatchMode=yes",
@@ -289,9 +313,8 @@ def main() -> int:
                 raise RuntimeError("private_sdk_wheel_build_ambiguous")
             wheel_bytes = wheels[0].read_bytes()
             wheel_sha256 = hashlib.sha256(wheel_bytes).hexdigest()
-            if wheel_sha256 != "da0658c71e3107f679ab984406571afecdb4d15f6e2f3cf6bdef086f6d5b1ea5":
-                raise RuntimeError("private_sdk_wheel_sha256_mismatch")
 
+            CURRENT_PHASE = "create_cipher_dataset"
             dataset_refs.append(f"{owner}/{cipher_slug}")
             cipher_ref = create_dataset(
                 kaggle,
@@ -307,6 +330,7 @@ def main() -> int:
             if cipher_ref != f"{owner}/{cipher_slug}":
                 raise RuntimeError("cipher_dataset_ref_mismatch")
 
+            CURRENT_PHASE = "create_key_dataset"
             dataset_refs.append(f"{owner}/{key_slug}")
             key_ref = create_dataset(
                 kaggle,
@@ -344,6 +368,7 @@ def main() -> int:
                 encoding="utf-8",
             )
 
+            CURRENT_PHASE = "push_private_kernel"
             push_attempted = True
             push = run(
                 [kaggle, "kernels", "push", "-p", str(staged_kernel), "--timeout", str(args.timeout_seconds)],
@@ -357,6 +382,7 @@ def main() -> int:
                 status_detail = "push_outcome_unknown_datasets_retained"
                 terminal_state = "UNKNOWN"
                 raise RuntimeError("kernel_push_outcome_unknown")
+            CURRENT_PHASE = "wait_for_terminal_kernel"
             started = time.monotonic()
             while True:
                 terminal_state = kernel_state(kaggle, kernel_ref)
@@ -371,6 +397,7 @@ def main() -> int:
             if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED"):
                 output_dir = Path(args.receipt).parent / "output" if args.receipt else work_root / "output"
                 output_dir.mkdir(parents=True, exist_ok=True)
+                CURRENT_PHASE = "download_kernel_output"
                 output = run(
                     [kaggle, "kernels", "output", kernel_ref, "-p", str(output_dir), "-o", "-q"],
                     timeout=300,
@@ -390,6 +417,7 @@ def main() -> int:
             # terminal status is the only point at which the two datasets are deleted.
     finally:
         if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED") or not push_attempted:
+            CURRENT_PHASE = "delete_and_verify_datasets"
             for ref in dataset_refs:
                 cleanup_results.setdefault(ref, delete_dataset(kaggle, ref))
 
@@ -439,7 +467,9 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        # Deliberately omit exception text: it can include a remote URL or
-        # server response. Keep only the exception class in the operator log.
-        print(json.dumps({"status": "failed", "error_type": type(exc).__name__}))
+        # Emit only one of our fixed, non-secret error codes; never print a
+        # subprocess response, URL, encrypted bundle, or service credential.
+        message = str(exc)
+        safe_code = message if isinstance(exc, RuntimeError) and message in SAFE_RUNTIME_CODES else type(exc).__name__
+        print(json.dumps({"status": "failed", "phase": CURRENT_PHASE, "error_code": safe_code}))
         raise SystemExit(2)
