@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-27T16:27:00Z",
+  "status": "secure_notebook_staged_not_launched_no_datasets_created",
+  "target": {
+    "kaggle_profile": "zigomaro",
+    "project_route": "regional-knowledge-base",
+    "kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "latest_executed_version": 7,
+    "latest_status": "KernelWorkerStatus.COMPLETE",
+    "latest_output_files": [
+      "run_receipt.json"
+    ],
+    "owned_hippel_live_datasets": "none"
+  },
+  "latest_executed_run": {
+    "task_run_id": "a7193eaf-7e66-4537-85bf-4c3a9d8b63c2",
+    "status": "blocked_secret_lookup_error",
+    "error_type": "ConnectionError",
+    "underlying_http_status": 400,
+    "underlying_http_response_body_bytes": 0,
+    "provider_call_attempted": false,
+    "audio_generated": false,
+    "receipt_sha256": "8e5df0c393671f6abea683d0adc60384f3a06268f0b2953c754f344bbe862555",
+    "log_sha256": "3728716d0558a0be9eefea2819ae0baf4902bc6b2b72a65d23101d025754fd77",
+    "missing_outputs": [
+      "hippel_section_02_live_raw.wav",
+      "hippel_section_02_live.flac",
+      "hippel_section_02_live_transcript.txt"
+    ]
+  },
+  "correction_to_previous_diagnosis": {
+    "previous_claim": "AUDIOBOOKS_GEMINI_API_KEY must be configured manually through Kaggle Add-ons > Secrets",
+    "correction": "This was the wrong path for this project. The established events-bot pattern does not use Kaggle UserSecretsClient for provider credentials.",
+    "correct_pattern": "Create two owner-scoped private Kaggle datasets under the target Kaggle account: one contains Fernet ciphertext plus the pinned ai_resource_control wheel; the other contains only the Fernet decryption key. Attach both via kernel metadata dataset_sources, read back the saved metadata to verify attachment, wait for terminal kernel status, then delete and verify both datasets. The notebook decrypts in memory and obtains the Google provider key only through lease-bound Vault-backed run_guarded."
+  },
+  "secure_notebook_staging": {
+    "target_folder": ".devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/",
+    "staged_notebook_path": ".devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/hippel_live_voice_lab.ipynb",
+    "task_run_id": "e9c2a011-1938-4efb-8de0-88cc248e360d",
+    "source_commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "source_blob_sha": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "source_words": 422,
+    "source_paragraphs": 8,
+    "exact_events_bot_notebook_source_sha256": "229dfc4ffd78eae3cd379a1c4922c703d34343f06b093b8c75107761baf7ac69",
+    "staged_notebook_sha256": "067cbcb66ca7f00bfbd0531430075cdf9fab66f5bd6ae8f49084ee73bb13248a",
+    "staged_notebook_bytes": 36324,
+    "notebook_validation": "PASS",
+    "cell_count": 10,
+    "markdown_cells": 4,
+    "code_cells": 6,
+    "markdown_cell_nbformat_schema": "PASS",
+    "code_cell_compile_with_top_level_await": "PASS",
+    "secure_split_dataset_loader": true,
+    "resource_guard_consumer": "audiobooks",
+    "provider_key_embedded": false,
+    "google_genai_dependency": ">=2.12.1,<3"
+  },
+  "events_bot_reference": {
+    "project": "events-bot-new",
+    "historical_runner_path": ".devcoveer/runtime-tmp/hippel-run-20261227/secure_kaggle_runner.py",
+    "historical_runner_sha256": "31ece2693ddfea3c0d6fef036a3e2f3e9bffb9236e302b0a3d649515f623bcbf",
+    "historical_task_run_id": "4933ca89-d2e0-41ab-9432-ce430b666583",
+    "historical_kernel": "richss777/hippel-gemini-live-audiobook-lab",
+    "historical_kernel_version": 2,
+    "historical_dataset_refs": [
+      "richss777/hippel-live-cipher-4933ca89d2",
+      "richss777/hippel-live-key-4933ca89d2"
+    ],
+    "historical_dataset_sources_verified": true,
+    "historical_dataset_cleanup_succeeded": true,
+    "historical_audio_generated": false,
+    "routing_warning": "This previous run is an implementation reference only. events-bot-new routes Kaggle CLI to richss777; do not use that route to create/attach datasets or launch the target zigomaro kernel."
+  },
+  "execution_boundary": {
+    "secure_dataset_creation_attempted_for_zigomaro": false,
+    "secure_dataset_creation_helper_written": false,
+    "datasets_created": [],
+    "dataset_sources_attached": false,
+    "new_kernel_push_performed": false,
+    "new_kernel_version": null,
+    "reason_not_performed": "A Direct Ops write_text request containing a newly authored helper to fetch the trusted encrypted authority bundle and create datasets was rejected by the host security layer. No alternate/obfuscated route was attempted.",
+    "next_valid_action": "Use an approved existing trusted launcher/action that supports the exact `zigomaro` Kaggle profile and the existing encrypted two-dataset flow. It must create owner-scoped datasets, attach both refs, verify read-back, launch the validated notebook, wait terminal, collect WAV/FLAC/transcript and only then clean up datasets."
+  },
+  "separate_live_admission_state": {
+    "observed_at_utc": "2026-12-27T16:14:23Z",
+    "authority_url_present": true,
+    "authority_service_credential_present": true,
+    "audiobooks_consumer_registered": false,
+    "gemini_live_1_registered": false,
+    "enabled_model_specific_policy_rows": 0,
+    "legacy_live_models_only": [
+      "gemini-3.5-transcribe-live",
+      "gemini-3.8-live",
+      "gemini-3.8-live-extended-thinking"
+    ],
+    "note": "This is a distinct fail-closed provider admission gate after successful bundle transfer; do not borrow legacy quotas or claim that dataset transfer resolves it."
+  },
+  "product_result": {
+    "test_audio_ready": false,
+    "provider_call_attempted": false,
+    "audio_generated": false,
+    "listening_review": "NOT_STARTED_NO_AUDIO"
+  }
+}
