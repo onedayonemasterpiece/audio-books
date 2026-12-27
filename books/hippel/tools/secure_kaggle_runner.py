@@ -12,7 +12,6 @@ import base64
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -128,9 +127,50 @@ def kernel_state(kaggle: str, kernel_ref: str) -> str:
     return "UNKNOWN"
 
 
+def dataset_absent(kaggle: str, owner: str, slug: str) -> bool:
+    result = run(
+        [kaggle, "datasets", "list", "--mine", "--search", slug, "--format", "json", "--page-size", "200"],
+        timeout=90,
+    )
+    if result.returncode != 0:
+        return False
+    output = result.stdout.strip()
+    if "No datasets found" in output:
+        return True
+    # The CLI may prefix JSON with its update warning. Parse only the JSON suffix.
+    for marker in ("[", "{"):
+        position = output.find(marker)
+        if position < 0:
+            continue
+        try:
+            payload = json.loads(output[position:])
+        except Exception:
+            continue
+        def contains_dataset(value):
+            if isinstance(value, dict):
+                return any(contains_dataset(v) for v in value.values())
+            if isinstance(value, list):
+                return any(contains_dataset(v) for v in value)
+            if isinstance(value, str):
+                return value == slug or value == f"{owner}/{slug}"
+            return False
+        return not contains_dataset(payload)
+    # A non-empty table/CSV that still mentions our unique run slug is a live dataset.
+    return slug not in output and f"{owner}/{slug}" not in output
+
+
 def delete_dataset(kaggle: str, dataset_ref: str) -> bool:
+    owner, slug = dataset_ref.split("/", 1)
     result = run([kaggle, "datasets", "delete", "--yes", dataset_ref], timeout=180)
-    return result.returncode == 0
+    if result.returncode != 0:
+        return False
+    # Verify disappearance from the authenticated owner's Kaggle inventory.
+    for attempt in range(3):
+        if dataset_absent(kaggle, owner, slug):
+            return True
+        if attempt < 2:
+            time.sleep(3)
+    return False
 
 
 def main() -> int:
@@ -188,7 +228,7 @@ def main() -> int:
             args.ssh_host,
             "sudo", "-n", "docker", "exec", "-i", args.container, "python3", "-",
         ]
-        remote = run(ssh_argv, timeout=90) if False else subprocess.run(
+        remote = subprocess.run(
             ssh_argv,
             input=REMOTE_SECRET_SOURCE,
             text=True,
@@ -228,6 +268,7 @@ def main() -> int:
                 raise RuntimeError("private_sdk_wheel_build_ambiguous")
             wheel_bytes = wheels[0].read_bytes()
 
+            dataset_refs.append(f"{owner}/{cipher_slug}")
             cipher_ref = create_dataset(
                 kaggle,
                 owner,
@@ -239,8 +280,10 @@ def main() -> int:
                 },
                 work_root,
             )
-            dataset_refs.append(cipher_ref)
+            if cipher_ref != f"{owner}/{cipher_slug}":
+                raise RuntimeError("cipher_dataset_ref_mismatch")
 
+            dataset_refs.append(f"{owner}/{key_slug}")
             key_ref = create_dataset(
                 kaggle,
                 owner,
@@ -249,7 +292,8 @@ def main() -> int:
                 {"fernet.key": fernet_key},
                 work_root,
             )
-            dataset_refs.append(key_ref)
+            if key_ref != f"{owner}/{key_slug}":
+                raise RuntimeError("key_dataset_ref_mismatch")
 
             # The notebook source is copied to a temporary folder. The committed
             # metadata remains a reusable template with no secret dataset refs.
@@ -257,7 +301,7 @@ def main() -> int:
             shutil.copytree(kernel_path, staged_kernel)
             staged_meta_path = staged_kernel / "kernel-metadata.json"
             staged_meta = json.loads(staged_meta_path.read_text(encoding="utf-8"))
-            staged_meta["is_private"] = True
+            staged_meta["is_private"] = "true"
             staged_meta["dataset_sources"] = dataset_refs
             staged_meta_path.write_text(
                 json.dumps(staged_meta, ensure_ascii=False, indent=2),
@@ -358,7 +402,8 @@ def main() -> int:
         "cleanup_count": len(cleanup_results),
         "receipt": str(receipt_path),
     }, ensure_ascii=False))
-    return 0 if terminal_state == "COMPLETE" else 1
+    cleanup_complete = len(cleanup_results) == len(dataset_refs) and all(cleanup_results.values())
+    return 0 if terminal_state == "COMPLETE" and cleanup_complete else 1
 
 
 if __name__ == "__main__":
