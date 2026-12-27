@@ -14,7 +14,8 @@ This branch isolates the first audiobook experiment for Theodor Gottlieb von Hip
 
 ## Kaggle execution
 
-- Kernel: [zigomaro/hippel-gemini-live-audiobook-lab](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab).
+- Notebook target in the committed metadata template / historical v2 run: [zigomaro/hippel-gemini-live-audiobook-lab](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab).
+- Latest secure preflight target, launched through the `events-bot-new` DevCoveer profile route: [richss777/hippel-gemini-live-audiobook-lab](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2. Keep the Kaggle actor consistent with the temporary dataset owner.
 - Notebook source: [hippel_live_voice_lab.ipynb](notebooks/hippel_live_voice_lab.ipynb).
 - Metadata template: [kernel-metadata.json](notebooks/kernel-metadata.json). It intentionally has an empty `dataset_sources`; temporary refs are added only to a staged copy for each run.
 - Secure launcher: [secure_kaggle_runner.py](tools/secure_kaggle_runner.py).
@@ -37,7 +38,7 @@ python tools/secure_kaggle_runner.py \
   --receipt runs/hippel-secure-preflight.json
 ```
 
-The runner pins SDK source HEAD `f31738077dc4ad3f1e141a9eb252f84bce7d5379` and its wheel SHA-256 `da0658c71e3107f679ab984406571afecdb4d15f6e2f3cf6bdef086f6d5b1ea5`.
+The runner pins SDK source HEAD `f31738077dc4ad3f1e141a9eb252f84bce7d5379` and records the built wheel SHA-256 in each run receipt. The latest secure preflight built wheel SHA-256 `cf6661048f2d378dac60310316ba0de60d5d6281d0221aa4c0da99aa64ba6c33`.
 
 ## Live admission — fail closed
 
@@ -50,9 +51,11 @@ The notebook checks the canonical authority before making any provider call:
 
 The current production authority did **not** yet contain the `audiobooks` consumer or `gemini-live-1` model when this work was prepared. Draft [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) adds the consumer and model in a separate quota group but intentionally creates **no policy rows**. It has not been merged or applied to production. The old `gemini-live` policy numbers were evidenced for Gemini 3.8 Live and must not be copied to a different model without fresh quota evidence. Until an authorized deployment adds current model-specific numeric policies, the notebook writes a blocked preflight receipt and makes zero Google provider calls.
 
-## Historical Kaggle run
+## Kaggle run history and current state
 
-Kaggle kernel version 2 completed as a preflight run. The selected §2 source was verified as 422 words in 8 paragraphs. That historic run used the old manual-secret check and reported `blocked_missing_kaggle_secret`; it generated no audio. See [the v2 run receipt](runs/2026-12-27-kaggle-v2-preflight.json). It is retained as historical evidence, not as the current credential workflow.
+The historical `zigomaro` v2 run used the old manual-secret check and reported `blocked_missing_kaggle_secret`; it generated no audio. See [the historical v2 receipt](runs/2026-12-27-kaggle-v2-preflight.json).
+
+The latest secure `richss777` run (kernel version 2, task `4933ca89-d2e0-41ab-9432-ce430b666583`) completed successfully as a secure preflight. It verified the encrypted authority bundle, private SDK install, pinned §2 text, dataset-source metadata and cleanup of both private temporary datasets. The live authority still has no enabled `audiobooks` consumer, no `gemini-live-1` registration and zero enabled numeric model-specific policies, so the guarded provider call was correctly blocked. **No audio was generated.** See [the secure preflight receipt](runs/2026-12-27-kaggle-secure-preflight.json) and [the restore context](docs/RESTORE_CONTEXT.md) for exact evidence.
 
 ## Documents
 
