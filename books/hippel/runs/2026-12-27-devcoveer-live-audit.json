@@ -49,7 +49,7 @@
     "status": "failed",
     "exit_code": 2,
     "stdout": "{\"status\":\"failed\",\"error_type\":\"RuntimeError\"}",
-    "phase_and_root_cause": "UNKNOWN; this failed-job output did not preserve the phase or safe error code",
+    "phase_and_root_cause": "UNKNOWN; captured stdout only showed error_type=RuntimeError. The runtime file had a later mtime than this job, so the exact source bytes executed by the job are not established.",
     "successful_kernel_push": false,
     "datasets_found_afterward": false
   },
@@ -62,7 +62,8 @@
     "stale_devcoveer_runtime_copy_sha256": "1e4f8987abe7c7d663d0714cdb23bff4e3082594053aad618596bb2d2f901664",
     "stale_runtime_copy_missing_import_re": true,
     "stale_runtime_copy_must_not_be_reused": true,
-    "failure_receipt_gap": "The outer runner exception handler emits a redacted phase/error code, but does not write the normal durable JSON receipt on exception."
+    "failure_receipt_gap": "The current GitHub runner catches execution exceptions inside main(), performs fail-safe cleanup, then writes the redacted receipt. The failed historical job output did not include that receipt or phase; it is UNKNOWN which exact source version ran.",
+    "current_github_source_writes_redacted_execution_receipt_after_inner_exception": true
   },
   "live_authority": {
     "observed_at_utc": "2026-12-27T12:38:32Z",
@@ -87,8 +88,8 @@
     "deployment_status": "source-only; migration not applied; no enabled numeric quota policy rows"
   },
   "confirmed_next_steps": [
-    "Do not repeat the stale DevCoveer runtime copy; re-stage the current runner source from audio-books/book/hippel.",
-    "Fix exception-path durable receipts before the next secure push.",
+    "Re-stage the current runner source from audio-books/book/hippel into the DevCoveer runtime workspace; do not reuse the stale runtime-temp copy.",
+    "Run a controlled validation of the staged runner/receipt behavior without making a Gemini provider call.",
     "Complete authorized production deployment and model-specific quota enrollment for audiobooks/gemini-live-1.",
     "Then run one controlled Kaggle kernel, download and hash the audio, verify both temporary datasets were deleted from the authenticated inventory, and listen to the complete sample."
   ]
