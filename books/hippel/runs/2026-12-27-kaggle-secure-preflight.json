@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_kind": "secure_kaggle_preflight",
+  "task_run_id": "4933ca89-d2e0-41ab-9432-ce430b666583",
+  "devcoveer_job_id": "job_52d12cfe7b199af76c2b2422",
+  "started_at_utc": "2026-12-27T13:02:20Z",
+  "finished_at_utc": "2026-12-27T13:09:04Z",
+  "kaggle": {
+    "profile": "richss777",
+    "kernel_ref": "richss777/hippel-gemini-live-audiobook-lab",
+    "kernel_version": 2,
+    "terminal_status": "COMPLETE"
+  },
+  "source": {
+    "repo": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob_sha": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section": "§ 2. Семья",
+    "words": 422,
+    "paragraphs": 8
+  },
+  "secure_runner": {
+    "repo_commit": "111245615f24628133db5227eb43ab65f017673a",
+    "file_blob_sha": "250fd75cb97bde95826290963578ae46d216ccd5",
+    "dataset_sources_verified": true,
+    "invalid_dataset_sources_warning": false
+  },
+  "secure_datasets": {
+    "cipher": {
+      "ref": "richss777/hippel-live-cipher-4933ca89d2",
+      "status": "ready",
+      "version": 1,
+      "deleted": true
+    },
+    "key": {
+      "ref": "richss777/hippel-live-key-4933ca89d2",
+      "status": "ready",
+      "version": 1,
+      "deleted": true
+    },
+    "post_cleanup_inventory": "No datasets found"
+  },
+  "private_sdk": {
+    "version": "0.1.14",
+    "source_head": "f31738077dc4ad3f1e141a9eb252f84bce7d5379",
+    "wheel_sha256": "cf6661048f2d378dac60310316ba0de60d5d6281d0221aa4c0da99aa64ba6c33"
+  },
+  "live_authority": {
+    "connected": true,
+    "expected_ledger_matches": true,
+    "vault_wrapped_delivery_ready": true,
+    "audiobooks_consumer_enabled": false,
+    "gemini_live_1_registered": false,
+    "enabled_model_specific_policy_rows": 0,
+    "numeric_policy_ready": false,
+    "distinct_policy_scopes": 0,
+    "guarded_provider_call_allowed": false,
+    "provider_call_attempted": false,
+    "status": "blocked_live_admission_not_ready"
+  },
+  "outputs": {
+    "preflight": {
+      "file": "hippel_live_preflight.json",
+      "sha256": "f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409",
+      "bytes": 402
+    },
+    "kaggle_log": {
+      "file": "hippel-gemini-live-audiobook-lab.log",
+      "sha256": "3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39",
+      "bytes": 5385
+    },
+    "audio_manifest_present": false,
+    "wav_present": false,
+    "flac_present": false,
+    "transcript_present": false,
+    "audio_generated": false
+  },
+  "outcome": "secure_handoff_and_dataset_cleanup_verified; audio_not_generated_due_to_live_admission",
+  "security_notes": [
+    "Raw Google provider API keys were not transferred to Kaggle or written to the notebook.",
+    "Authority bundle was encrypted and split between two private, run-scoped Kaggle datasets.",
+    "Both datasets were deleted after terminal kernel status and their absence was verified.",
+    "No Gemini provider request was made because the live authority consumer, model and numeric policies were not admitted."
+  ]
+}
