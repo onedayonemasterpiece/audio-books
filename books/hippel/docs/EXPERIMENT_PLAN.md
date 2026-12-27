@@ -1,6 +1,6 @@
 # Hippel audiobook laboratory — experiment plan
 
-**Status:** Kaggle kernel v2 completed its preflight. The private-source fetch issue is fixed; audio generation is blocked until the `GEMINI_API_KEY` Kaggle Secret is configured.  
+**Status:** Secure Kaggle preflight completed end-to-end. Encrypted authority delivery, dataset attachment, notebook execution, metadata verification and temporary-dataset cleanup are confirmed. Audio generation is currently blocked by missing production admission for the `audiobooks` consumer and `gemini-live-1` model-specific numeric quota policies; do not add a raw `GEMINI_API_KEY` Kaggle Secret.  
 **Branch:** `book/hippel`  
 **Date:** 2026-12-27
 
@@ -109,3 +109,21 @@ A sample can be marked accepted only when all are true:
 - The listening rubric is completed and the raw WAV, optional FLAC, mastered audio, transcript, and manifest are saved.
 
 The first run is an experiment, not publication approval.
+
+
+### Secure Live handoff preflight — 2026-12-27
+
+A second run validated the protected delivery path instead of relying on a manually configured Kaggle secret.
+
+- DevCoveer job: `job_52d12cfe7b199af76c2b2422`, succeeded, exit code 0.
+- Secure task: `4933ca89-d2e0-41ab-9432-ce430b666583`.
+- Kaggle kernel: [`richss777/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2, `COMPLETE`.
+- The secure runner waited until both private, run-scoped datasets were `ready` (version 1), then pushed the notebook. A post-push metadata pull confirmed exact `dataset_sources` equality; no invalid-source warning was emitted.
+- The notebook decrypted the encrypted authority bundle in memory, installed private SDK 0.1.14, validated §2 as 422 words / 8 paragraphs, and connected to the expected Live authority with a matching ledger and Vault-wrapped key delivery.
+- Admission was correctly rejected: `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, zero enabled model-specific policy rows, zero distinct quota scopes. `provider_call_made=false`.
+- Both private datasets (`richss777/hippel-live-cipher-4933ca89d2` and `richss777/hippel-live-key-4933ca89d2`) were deleted after terminal status. Their absence was verified by a subsequent authenticated inventory query (`No datasets found`).
+- Preflight output: `hippel_live_preflight.json`, 402 bytes, SHA-256 `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`.
+- Kaggle log: 5,385 bytes, SHA-256 `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`.
+- Run receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
+
+This is a successful secure-preflight/integration result, **not an audio result**. No Gemini request was made; no manifest, transcript, WAV, or FLAC exists. The remaining blocker is owner-authorized production admission in [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) and verified current numeric quotas for `gemini-live-1`. Never borrow another model's quotas or bypass the guarded SDK with a raw provider key.
