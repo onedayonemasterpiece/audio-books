@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27 (Kaggle account-routing incident reconciled; target-account launch still pending)  
+**Last updated:** 2026-12-27 (Kaggle notebook v3 pushed to zigomaro; source read-back verified; execution still QUEUED)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
@@ -45,6 +45,18 @@ The metadata template intentionally contains an empty `dataset_sources`. The two
 
 ## 4. Current execution status — reconciled against the official DevCoveer Kaggle CLI
 
+### Current pilot attempt v3 — 2026-12-27 16:25 CEST
+
+- Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version **3**, private.
+- Task run ID embedded in the uploaded notebook: `5a6b7c8d-9012-4e3f-a456-7890abcdef12`.
+- Push: `kaggle kernels push -p .devcoveer/runtime-tmp/hippel-audiobook-launch-20261227 -t 2400`, through `kaggle_cli(project="regional-knowledge-base")`; response: `Kernel version 3 successfully pushed`.
+- Immediate `kernels status` read-back repeatedly returned `KernelWorkerStatus.QUEUED`. No terminal execution result has yet been observed; do not describe the notebook as RUNNING or COMPLETE.
+- The latest `kernels pull` from Kaggle read back the uploaded notebook source: 19,282 bytes, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`. Metadata read-back confirms the stable target slug and `is_private=true`.
+- Static source checks passed: §2 is exactly 422 words / 8 paragraphs; model `gemini-live-1`, voice `Aoede`; one Live session maximum, no automatic retries.
+- v3 uses the dedicated Kaggle Secret alias `AUDIOBOOKS_GEMINI_API_KEY` through `kaggle_secrets.UserSecretsClient`. It deliberately does not inspect or fall back to `GEMINI_API_KEY`, `GOOGLE_API_KEY`, or credentials assigned to other products. Secret presence and provider-call outcome remain UNKNOWN until Kaggle executes the notebook.
+- Expected terminal artifacts: `run_receipt.json`, `hippel_section_02_live_raw.wav`, optional `hippel_section_02_live.flac`, and `hippel_section_02_live_transcript.txt`.
+- Durable receipt: [`2026-12-27-kaggle-live-pilot-v3.json`](../runs/2026-12-27-kaggle-live-pilot-v3.json), commit `876224a4f3708efb3ba446c9c5481cf26b931c9a`.
+
 ### Historical v2 preflight (zigomaro)
 
 - Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version 2.
@@ -53,7 +65,7 @@ The metadata template intentionally contains an empty `dataset_sources`. The two
 - It verified the pinned §2 text as 422 words / 8 paragraphs.
 - Its only output was the old `blocked_missing_kaggle_secret` preflight JSON and log; no provider call or audio was produced. This is historical and was superseded by the secure handoff below.
 
-### Latest activity — account-routing audit (2026-12-27)
+### Earlier activity — account-routing audit (snapshot before v3, 2026-12-27)
 
 **Target account for this project: `zigomaro`.** The latest valid run visible in that account remains:
 
@@ -75,9 +87,11 @@ A later secure preflight did execute, but **under the wrong account**:
 
 Do not conflate the two identities. DevCoveer routes `events-bot*` project calls to `richss777`; `regional-knowledge-base` routes `kaggle_cli` calls to `zigomaro`. The previous `run_secure.py` wrapper explicitly required `KAGGLE_USERNAME=richss777`, which explains the misroute. An ordinary Python `run_tool` in the `regional-knowledge-base` project had no Kaggle username/key in its process environment and could not invoke the local CLI directly. The direct `kaggle_cli(project="regional-knowledge-base", ...)` action did authenticate as `zigomaro`.
 
-**Current truth:** no new Hippel execution under `zigomaro` has been made since 10:39:39 UTC. The existing run receipt for the rich profile is only technical evidence and is out of scope for project execution. A profile-correct secure launcher is still required; do not make a plaintext-secret workaround or push a notebook without its protected authority bundle.
+**Truth at the time of this earlier audit snapshot:** no newer Hippel execution under `zigomaro` had yet been made after 10:39:39 UTC. This historical statement is superseded by v3 above and §14 below. The rich-profile receipt remains out of scope for project execution.
 
-## 5. Current secure runner behavior
+## 5. Secure runner behavior (not used for pilot v3)
+
+The secure handoff path below remains the intended shared-authority production design. It was **not** used to push v3: v3 was pushed directly through the profile-correct official Kaggle CLI route with a separate dedicated Kaggle Secret alias.
 
 Latest runner in `books/hippel/tools/secure_kaggle_runner.py`:
 
@@ -119,7 +133,7 @@ As of the latest GitHub read-back in this recovery review, [`ai-resource-control
 - It deliberately adds **no enabled numeric quota policy rows**.
 - The source-only migration has not been applied to the canonical production authority, according to the PR body.
 
-The latest secure Kaggle preflight independently confirmed the same production state: authority connected and ledger matched, but `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model-specific policy rows 0, and distinct scopes 0. The PR being open is not enrollment. Deployment and quota enrollment require the normal authorized owner path. Never copy older Gemini Live policy numbers to `gemini-live-1` without current model-specific evidence. Until admission is confirmed, the notebook must fail closed before contacting Google.
+The latest secure Kaggle preflight independently confirmed the same production state: authority connected and ledger matched, but `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model-specific policy rows 0, and distinct scopes 0. The PR being open is not enrollment. Deployment and quota enrollment require the normal authorized owner path. Never copy older Gemini Live policy numbers to `gemini-live-1` without current model-specific evidence. This remains the required path for shared, repeatable production use. **Explicit one-shot pilot exception:** v3 uses only the dedicated `AUDIOBOOKS_GEMINI_API_KEY` Kaggle Secret, allows at most one Live session, has no automatic retries, and does not claim shared `ai-resource-control` admission or quota-ledger coverage. It is an isolated pilot, not production enrollment. If the dedicated secret is absent, v3 writes a blocked receipt and makes no provider call.
 
 ## 8. Model and audio design
 
@@ -263,3 +277,34 @@ This section corrects the prior window's mistaken claim that the secure prefligh
 - Wrong-account run receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
 - Runner source: [`secure_kaggle_runner.py`](../tools/secure_kaggle_runner.py), blob `250fd75cb97bde95826290963578ae46d216ccd5`.
 - Live admission request: [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37), still OPEN/DRAFT on this review.
+
+
+## 14. Direct Kaggle Live pilot v3 — 2026-12-27
+
+This is a one-shot, dedicated-secret pilot requested to establish an actual Kaggle execution path after the prior profile-routing failures. It does not replace the shared authority design in §§6–7.
+
+### Launch and source identity
+
+- Target: private kernel `zigomaro/hippel-gemini-live-audiobook-lab`, version 3.
+- Task run ID: `5a6b7c8d-9012-4e3f-a456-7890abcdef12`.
+- DevCoveer project route: `regional-knowledge-base`; official CLI reported profile and username `zigomaro`.
+- Push result: exit code 0; `Kernel version 3 successfully pushed`.
+- Post-push `kernels pull` read-back: 19,282-byte notebook, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`; metadata retains the exact stable kernel slug and `is_private=true`.
+- Status at 2026-12-27 16:25 CEST: `KernelWorkerStatus.QUEUED` on repeated reads. It has not yet reached a terminal state in the evidence available to this handoff.
+- Receipt: [v3 launch receipt](../runs/2026-12-27-kaggle-live-pilot-v3.json).
+
+### v3 execution behavior
+
+- It checks only the dedicated Kaggle Secret alias `AUDIOBOOKS_GEMINI_API_KEY` through the official `kaggle_secrets.UserSecretsClient`.
+- No key values are included in notebook source, stdout, receipts or Git. It does not fall back to general or other-product aliases.
+- It performs one text-in/audio-out Live session against `gemini-live-1`, voice `Aoede`, only when that dedicated secret is available. Automatic provider retries are disabled.
+- It writes `run_receipt.json` whether it is blocked before the provider call, generates audio, or encounters a provider/audio-processing exception.
+- Expected audio/transcript artifacts are listed in the v3 run receipt. Human listening review remains mandatory; a successful provider call alone is not audio-quality acceptance.
+
+### Current unresolved state
+
+- Kaggle has accepted and saved the new notebook version. This is a verified upload, **not yet a verified execution**.
+- The provider status remains `QUEUED`; no v3 output has been downloaded or verified. Therefore `provider_call_attempted`, Kaggle secret presence, and audio generation remain UNKNOWN.
+- If the notebook reports `blocked_missing_dedicated_audiobooks_secret`, configure the dedicated alias in Kaggle notebook Secrets; do not paste a key into chat and do not substitute a key belonging to another product.
+- Do not push another version until this exact v3 execution is reconciled to terminal status and its declared outputs are downloaded or the queue outcome is otherwise resolved.
+- The shared `audiobooks` resource-control consumer and numeric model-specific policy rows are still not deployed by this pilot. v3 must not be presented as production quota enrollment.
