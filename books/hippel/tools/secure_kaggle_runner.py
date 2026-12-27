@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+"""Launch the Hippel Kaggle notebook with an encrypted, disposable authority bundle.
+
+The Google provider keys stay in the canonical Vault. This transfers only the
+Live resource-control URL, service credential, and expected ledger ID, encrypted
+with Fernet and split across two private Kaggle datasets.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+
+REMOTE_SECRET_SOURCE = r'''
+import os, json, base64, urllib.request, urllib.parse
+from cryptography.fernet import Fernet
+
+url = (os.getenv("GOOGLE_AI_LIMITER_SUPABASE_URL") or "").strip().rstrip("/")
+service_key = (os.getenv("GOOGLE_AI_LIMITER_SUPABASE_SERVICE_KEY") or "").strip()
+if not url or not service_key:
+    raise RuntimeError("dedicated_live_authority_binding_missing")
+
+headers = {"apikey": service_key, "Accept": "application/json"}
+if service_key.count(".") == 2:
+    headers["Authorization"] = "Bearer " + service_key
+query = urllib.parse.urlencode({
+    "select": "ledger_id,contract",
+    "singleton": "eq.true",
+})
+request = urllib.request.Request(
+    url + "/rest/v1/ai_resource_meta?" + query,
+    headers=headers,
+    method="GET",
+)
+with urllib.request.urlopen(request, timeout=20) as response:
+    rows = json.loads(response.read() or b"null")
+if not isinstance(rows, list) or len(rows) != 1:
+    raise RuntimeError("live_authority_ledger_readback_invalid")
+row = rows[0]
+if row.get("contract") != "ai_resource_leases_v1" or not row.get("ledger_id"):
+    raise RuntimeError("live_authority_contract_mismatch")
+
+payload = {
+    "AI_RESOURCE_CONTROL_URL": url,
+    "AI_RESOURCE_CONTROL_SERVICE_KEY": service_key,
+    "AI_RESOURCE_LEDGER_ID": str(row["ledger_id"]),
+}
+fernet_key = Fernet.generate_key()
+ciphertext = Fernet(fernet_key).encrypt(
+    json.dumps(payload, separators=(",", ":")).encode("utf-8")
+)
+print(json.dumps({
+    "ciphertext_b64": base64.b64encode(ciphertext).decode("ascii"),
+    "fernet_key_b64": base64.b64encode(fernet_key).decode("ascii"),
+}))
+'''
+
+
+def run(argv: list[str], *, cwd: Path | None = None, timeout: int = 300) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        argv,
+        cwd=str(cwd) if cwd else None,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout,
+        check=False,
+    )
+
+
+def require_ok(result: subprocess.CompletedProcess[str], code: str) -> str:
+    if result.returncode != 0:
+        raise RuntimeError(code)
+    return result.stdout.strip()
+
+
+def kaggle_command(binary: str, argv: list[str], *, cwd: Path | None = None, timeout: int = 300) -> str:
+    return require_ok(run([binary, *argv], cwd=cwd, timeout=timeout), "kaggle_command_failed")
+
+
+def create_dataset(
+    kaggle: str,
+    owner: str,
+    slug: str,
+    title: str,
+    files: dict[str, bytes],
+    work_root: Path,
+) -> str:
+    folder = work_root / slug
+    folder.mkdir(parents=True, exist_ok=False)
+    for name, data in files.items():
+        target = folder / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    metadata = {
+        "title": title,
+        "id": f"{owner}/{slug}",
+        "licenses": [{"name": "CC0-1.0"}],
+    }
+    (folder / "dataset-metadata.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    kaggle_command(kaggle, ["datasets", "create", "-p", str(folder), "-q", "-r", "zip"], timeout=900)
+    return f"{owner}/{slug}"
+
+
+def kernel_state(kaggle: str, kernel_ref: str) -> str:
+    result = run([kaggle, "kernels", "status", kernel_ref], timeout=60)
+    if result.returncode != 0:
+        return "UNKNOWN"
+    text = (result.stdout + "\n" + result.stderr).upper()
+    for state in ("CANCEL_ACKNOWLEDGED", "CANCELLED", "COMPLETE", "ERROR"):
+        if state in text:
+            return state
+    if "RUNNING" in text or "QUEUED" in text or "PENDING" in text:
+        return "RUNNING"
+    return "UNKNOWN"
+
+
+def delete_dataset(kaggle: str, dataset_ref: str) -> bool:
+    result = run([kaggle, "datasets", "delete", "--yes", dataset_ref], timeout=180)
+    return result.returncode == 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--kernel-path", type=Path, required=True)
+    parser.add_argument("--sdk-source", type=Path, default=Path.home() / "projects" / "ai-resource-control-workloads-20261005")
+    parser.add_argument("--ssh-host", default=os.environ.get("HIPPEL_SECRET_SOURCE_HOST", "runcoveer-production"))
+    parser.add_argument("--container", default=os.environ.get("HIPPEL_SECRET_SOURCE_CONTAINER", "deployment-events-1"))
+    parser.add_argument("--timeout-seconds", type=int, default=3600)
+    parser.add_argument("--poll-seconds", type=int, default=10)
+    parser.add_argument("--kaggle", default=os.environ.get("KAGGLE_CLI", str(Path.home() / ".local" / "bin" / "kaggle")))
+    parser.add_argument("--receipt", type=Path, default=None)
+    args = parser.parse_args()
+
+    kernel_path = args.kernel_path.resolve()
+    sdk_source = args.sdk_source.resolve()
+    kaggle = str(Path(args.kaggle).expanduser())
+    meta_path = kernel_path / "kernel-metadata.json"
+    notebook_files = list(kernel_path.glob("*.ipynb"))
+    if not meta_path.is_file() or len(notebook_files) != 1:
+        raise RuntimeError("kernel_folder_must_contain_one_notebook_and_metadata")
+    if not Path(kaggle).is_file():
+        raise RuntimeError("kaggle_cli_missing")
+    if not (sdk_source / "pyproject.toml").is_file() or not (sdk_source / "src" / "ai_resource_control").is_dir():
+        raise RuntimeError("private_ai_resource_control_source_missing")
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    kernel_id = str(meta.get("id") or "")
+    if "/" not in kernel_id:
+        raise RuntimeError("kernel_metadata_id_must_include_owner")
+    owner, kernel_slug = kernel_id.split("/", 1)
+    if not owner or not kernel_slug:
+        raise RuntimeError("kernel_metadata_id_invalid")
+
+    run_id = str(uuid.uuid4())
+    suffix = run_id.replace("-", "")[:10]
+    cipher_slug = f"hippel-live-cipher-{suffix}"
+    key_slug = f"hippel-live-key-{suffix}"
+    kernel_ref = f"{owner}/{kernel_slug}"
+    dataset_refs: list[str] = []
+    push_attempted = False
+    terminal_state = "NOT_STARTED"
+    cleanup_results: dict[str, bool] = {}
+    output_dir: Path | None = None
+    status_detail = "not_started"
+
+    try:
+        # Remote side reads secrets but emits only Fernet ciphertext and the
+        # independent Fernet key. No provider API key is copied from the registry.
+        ssh_argv = [
+            "ssh", "-T",
+            "-o", "BatchMode=yes",
+            "-o", "StrictHostKeyChecking=yes",
+            "-o", "ConnectTimeout=8",
+            args.ssh_host,
+            "sudo", "-n", "docker", "exec", "-i", args.container, "python3", "-",
+        ]
+        remote = run(ssh_argv, timeout=90) if False else subprocess.run(
+            ssh_argv,
+            input=REMOTE_SECRET_SOURCE,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=90,
+            check=False,
+        )
+        if remote.returncode != 0:
+            raise RuntimeError("remote_secret_source_failed")
+        try:
+            secret_material = json.loads(remote.stdout.strip().splitlines()[-1])
+            ciphertext = base64.b64decode(secret_material["ciphertext_b64"], validate=True)
+            fernet_key = base64.b64decode(secret_material["fernet_key_b64"], validate=True)
+        except Exception:
+            raise RuntimeError("remote_encrypted_bundle_receipt_invalid") from None
+        if not ciphertext or len(fernet_key) != 44:
+            raise RuntimeError("remote_encrypted_bundle_receipt_invalid")
+
+        with tempfile.TemporaryDirectory(prefix="hippel-kaggle-secure-") as temp_name:
+            work_root = Path(temp_name)
+            wheel_dir = work_root / "wheel"
+            wheel_dir.mkdir()
+            build = run(
+                [
+                    sys.executable, "-m", "pip", "wheel", "--no-deps",
+                    "--disable-pip-version-check",
+                    "--wheel-dir", str(wheel_dir),
+                    str(sdk_source),
+                ],
+                timeout=300,
+            )
+            if build.returncode != 0:
+                raise RuntimeError("private_sdk_wheel_build_failed")
+            wheels = list(wheel_dir.glob("ai_resource_control-*.whl"))
+            if len(wheels) != 1:
+                raise RuntimeError("private_sdk_wheel_build_ambiguous")
+            wheel_bytes = wheels[0].read_bytes()
+
+            cipher_ref = create_dataset(
+                kaggle,
+                owner,
+                cipher_slug,
+                f"Hippel Live Cipher {suffix}",
+                {
+                    "secrets.enc": ciphertext,
+                    wheels[0].name: wheel_bytes,
+                },
+                work_root,
+            )
+            dataset_refs.append(cipher_ref)
+
+            key_ref = create_dataset(
+                kaggle,
+                owner,
+                key_slug,
+                f"Hippel Live Key {suffix}",
+                {"fernet.key": fernet_key},
+                work_root,
+            )
+            dataset_refs.append(key_ref)
+
+            # The notebook source is copied to a temporary folder. The committed
+            # metadata remains a reusable template with no secret dataset refs.
+            staged_kernel = work_root / "kernel"
+            shutil.copytree(kernel_path, staged_kernel)
+            staged_meta_path = staged_kernel / "kernel-metadata.json"
+            staged_meta = json.loads(staged_meta_path.read_text(encoding="utf-8"))
+            staged_meta["is_private"] = True
+            staged_meta["dataset_sources"] = dataset_refs
+            staged_meta_path.write_text(
+                json.dumps(staged_meta, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            notebook_path = next(staged_kernel.glob("*.ipynb"))
+            notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+            for cell in notebook.get("cells", []):
+                source = cell.get("source", "")
+                if isinstance(source, list):
+                    source = "".join(source)
+                if isinstance(source, str):
+                    cell["source"] = source.replace("TASK_RUN_ID_PLACEHOLDER", run_id)
+            notebook_path.write_text(
+                json.dumps(notebook, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+
+            push_attempted = True
+            push = run(
+                [kaggle, "kernels", "push", "-p", str(staged_kernel), "--timeout", str(args.timeout_seconds)],
+                timeout=900,
+            )
+            if push.returncode != 0:
+                state = kernel_state(kaggle, kernel_ref)
+                if state == "UNKNOWN":
+                    status_detail = "push_outcome_unknown_datasets_retained"
+                    terminal_state = state
+                    raise RuntimeError("kernel_push_outcome_unknown")
+            started = time.monotonic()
+            while True:
+                terminal_state = kernel_state(kaggle, kernel_ref)
+                if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED"):
+                    break
+                if time.monotonic() - started >= args.timeout_seconds + 120:
+                    terminal_state = "UNKNOWN"
+                    status_detail = "kernel_not_terminal_datasets_retained"
+                    break
+                time.sleep(max(2, args.poll_seconds))
+
+            if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED"):
+                output_dir = Path(args.receipt).parent / "output" if args.receipt else work_root / "output"
+                output_dir.mkdir(parents=True, exist_ok=True)
+                output = run(
+                    [kaggle, "kernels", "output", kernel_ref, "-p", str(output_dir), "-o", "-q"],
+                    timeout=300,
+                )
+                status_detail = "terminal_output_downloaded" if output.returncode == 0 else "terminal_output_download_failed"
+
+                preflight = output_dir / "hippel_live_preflight.json"
+                if preflight.is_file():
+                    try:
+                        status_detail += ":" + str(json.loads(preflight.read_text(encoding="utf-8")).get("status"))
+                    except Exception:
+                        status_detail += ":preflight_json_invalid"
+
+            # A timeout/unknown status deliberately retains the inputs. A known
+            # terminal status is the only point at which the two datasets are deleted.
+            if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED"):
+                for ref in dataset_refs:
+                    cleanup_results[ref] = delete_dataset(kaggle, ref)
+            elif not push_attempted:
+                for ref in dataset_refs:
+                    cleanup_results[ref] = delete_dataset(kaggle, ref)
+
+    finally:
+        if not push_attempted:
+            for ref in dataset_refs:
+                cleanup_results.setdefault(ref, delete_dataset(kaggle, ref))
+
+    receipt = {
+        "task_run_id": run_id,
+        "kernel_ref": kernel_ref,
+        "kernel_status": terminal_state,
+        "status_detail": status_detail,
+        "temporary_datasets": dataset_refs,
+        "dataset_cleanup_succeeded": cleanup_results,
+        "secret_bundle": {
+            "format": "fernet_encrypted_split_datasets",
+            "contains_raw_google_provider_keys": False,
+            "contains_central_authority_service_credential": True,
+        },
+        "provider_call_authorized_by_notebook_preflight": False,
+        "output_directory": str(output_dir) if output_dir else None,
+    }
+    receipt_path = args.receipt or (kernel_path.parent / "runs" / f"{run_id}-secure-preflight.json")
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # The receipt contains identifiers and statuses only; never credentials or ciphertext.
+    print(json.dumps({
+        "task_run_id": run_id,
+        "kernel_ref": kernel_ref,
+        "kernel_status": terminal_state,
+        "status_detail": status_detail,
+        "datasets_created": len(dataset_refs),
+        "datasets_deleted": sum(cleanup_results.values()),
+        "cleanup_count": len(cleanup_results),
+        "receipt": str(receipt_path),
+    }, ensure_ascii=False))
+    return 0 if terminal_state == "COMPLETE" else 1
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        # Deliberately omit exception text: it can include a remote URL or
+        # server response. Keep only the exception class in the operator log.
+        print(json.dumps({"status": "failed", "error_type": type(exc).__name__}))
+        raise SystemExit(2)
