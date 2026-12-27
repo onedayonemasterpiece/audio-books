@@ -48,7 +48,7 @@ The metadata template intentionally contains an empty `dataset_sources`. The two
 ### Current pilot attempt v3 — 2026-12-27 16:25 CEST
 
 - Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version **3**, private.
-- Task run ID embedded in the uploaded notebook: `5a6b7c8d-9012-4e3f-a456-7890abcdef12`.
+- Task run ID embedded in the uploaded notebook: `6c9d0e1f-2345-4a67-b890-1c2d3e4f5061`.
 - Push: `kaggle kernels push -p .devcoveer/runtime-tmp/hippel-audiobook-launch-20261227 -t 2400`, through `kaggle_cli(project="regional-knowledge-base")`; response: `Kernel version 3 successfully pushed`.
 - Immediate status reads first returned `QUEUED`; later read-back returned `KernelWorkerStatus.COMPLETE`. Kaggle `lastRunTime` advanced to `2026-12-27T14:35:51.440000Z`.
 - The latest `kernels pull` from Kaggle read back the uploaded notebook source: 19,282 bytes, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`. Metadata read-back confirms the stable target slug and `is_private=true`.
@@ -287,7 +287,7 @@ This is a one-shot, dedicated-secret pilot requested to establish an actual Kagg
 ### Launch and source identity
 
 - Target: private kernel `zigomaro/hippel-gemini-live-audiobook-lab`, version 3.
-- Task run ID: `5a6b7c8d-9012-4e3f-a456-7890abcdef12`.
+- Task run ID: `6c9d0e1f-2345-4a67-b890-1c2d3e4f5061`.
 - DevCoveer project route: `regional-knowledge-base`; official CLI reported profile and username `zigomaro`.
 - Push result: exit code 0; `Kernel version 3 successfully pushed`.
 - Post-push `kernels pull` read-back: 19,282-byte notebook, SHA-256 `98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0`; metadata retains the exact stable kernel slug and `is_private=true`.
