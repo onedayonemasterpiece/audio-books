@@ -76,11 +76,21 @@
     "transcript_present": false,
     "audio_generated": false
   },
-  "outcome": "secure_handoff_and_dataset_cleanup_verified; audio_not_generated_due_to_live_admission",
+  "outcome": "technical_secure_preflight_completed_under_wrong_kaggle_account; does_not_count_as_Hippel_project_run",
   "security_notes": [
     "Raw Google provider API keys were not transferred to Kaggle or written to the notebook.",
     "Authority bundle was encrypted and split between two private, run-scoped Kaggle datasets.",
     "Both datasets were deleted after terminal kernel status and their absence was verified.",
     "No Gemini provider request was made because the live authority consumer, model and numeric policies were not admitted."
-  ]
+  ],
+  "account_routing": {
+    "target_profile": "zigomaro",
+    "actual_profile": "richss777",
+    "target_kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "actual_kernel_ref": "richss777/hippel-gemini-live-audiobook-lab",
+    "accepted_as_target_project_run": false,
+    "classification": "misrouted_out_of_scope_execution",
+    "cause": "The runner was launched through the events-bot-new project route, which selects richss777. The Hippel project must use the regional-knowledge-base route, which selects zigomaro."
+  },
+  "execution_status_for_target_project": "NO_NEW_RUN_VERIFIED"
 }
