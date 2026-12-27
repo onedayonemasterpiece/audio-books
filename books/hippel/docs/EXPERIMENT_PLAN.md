@@ -1,0 +1,96 @@
+# Hippel audiobook laboratory — experiment plan
+
+**Status:** implementation scaffold created; provider run and audible quality acceptance are still pending.  
+**Branch:** book/hippel  
+**Date:** 2026-12-27
+
+## 1. Product question
+
+Can Gemini Live produce a Russian literary narration that sounds like a compelling audiobook reader, not like a conversational assistant reading a prompt?
+
+The experiment succeeds only if a listener wants to continue listening and the spoken text remains faithful to the reviewed Russian translation. API success, non-empty audio, and a plausible transcript are necessary technical signals, not acceptance.
+
+## 2. Pinned source passage
+
+- Work: Theodor Gottlieb von Hippel, *Kreuz- und Querzüge des Ritters A bis Z*.
+- Russian working title: «Крест-накрест и вкривь-вкось. Похождения рыцаря от А до Я».
+- Canonical translation repository: [onedayonemasterpiece/idea-hub](https://github.com/onedayonemasterpiece/idea-hub).
+- Path: work/hippel-kreuz-und-querzuege-ru/parts/001.md.
+- Source commit: dfd7a398b7518034274cb3a370b4afd9bf9a2c4f.
+- Git blob for the source part: ef7a70a9d4feec705f984fcb3ec89f888de2ed55.
+- Selected unit: § 2, «Семья».
+- Length: 422 words, extracted from the pinned part at notebook runtime; the notebook does not vendor the translation.
+
+The translation project reports all 184 sections translated and the D1 literary pass complete. The print-scan D2 review is still in progress (through §134 at the pinned source snapshot), with explicitly documented unresolved gaps. The sample is suitable for a pilot, but is not a claim of final publication readiness.
+
+## 3. Main hypothesis: Live as a text-to-voice renderer
+
+Use the stable gemini-live-1 model through the Live API:
+
+1. Send the reviewed Russian passage as a text turn.
+2. Request audio output and one selected voice.
+3. Give the model a narrator brief through the session system instruction.
+4. Save the raw 24 kHz, 16-bit PCM response as WAV.
+5. Keep the output transcription as a diagnostic trace, not as the authoritative source text.
+6. Listen to the result and record linguistic, dramatic, and acoustic observations.
+
+The model is instructed to read verbatim. It must not paraphrase, add framing phrases, explain historical context, or silently repair the translation. A transcript comparison helps locate possible omissions and additions, but ASR/transcription errors must be separated from genuine spoken-text deviations by listening.
+
+## 4. A/B tests
+
+### A — restrained literary reading
+
+Warm, clear, confident narrator; moderate pace; precise articulation; subtle irony; natural punctuation-driven phrasing. No theatrical overacting.
+
+### B — more vivid audiobook storyteller
+
+The same exact text and voice, but with a stronger sense of scene, slightly wider dynamic range, clearer rhetorical turns, and a more engaging cadence. Keep the irony dry and intelligent; do not turn it into caricature.
+
+The first notebook run provides the technical baseline with the B-style narrator brief. After listening, run A on the same passage and compare. Then compare a small number of alternative voices selected from the current voice catalogue. Do not change text, voice, and acting style simultaneously in a comparison that is meant to isolate one variable.
+
+## 5. Text-before-audio workflow
+
+Before accepting a passage for production:
+
+1. Retrieve the exact pinned Russian text and record its commit/blob identity.
+2. Read it aloud manually or review it with a Russian-language editor.
+3. Create a separate read-aloud script only when a specific change is justified: stress, pronunciation note, expansion of an abbreviation, or a correction of a real translation defect.
+4. Record every change as a visible before/after edit. Never rewrite the source translation in the audio notebook.
+5. Preserve an untouched source-text copy beside the edited read-aloud script.
+
+The first §2 sample has a short editorial watchlist: the satirical family term «готки», the metaphor «восковые носы», the compound adjective «евангелическо-лютеранскому», and the deliberately ironic proverb. These are not presumed errors. They are places to listen carefully for stress, articulation, and an unnatural reading.
+
+## 6. Editing policy
+
+- Keep the original raw audio for every generated take.
+- Build a separate mastered file; never overwrite the raw recording.
+- At first, only allow leading/trailing silence trimming and deliberate paragraph-boundary spacing.
+- Do not automatically remove internal pauses or breaths. They may carry syntax, irony, or dramatic timing.
+- Any manual cut must be recorded with timestamps and a reason.
+- Keep a manifest with source revision, model ID, voice, prompt revision, generation timestamp, output checksum, duration, and editorial decisions.
+
+## 7. Comparison with conventional TTS
+
+Live is a hypothesis, not a pre-approved replacement for TTS. After the first Live take is reviewed, select a currently available conventional TTS model and render the same approved read-aloud script. Compare:
+
+- naturalness of Russian stress and endings;
+- preservation of the text;
+- prosody and long-sentence handling;
+- voice character and narrator engagement;
+- audible glitches, repetitions, clipping, and missing words;
+- human editing time and total generation cost.
+
+Do not assume Live is unlimited or free at arbitrary volume. Gemini Live 1 has free-tier quotas/rate limits; paid use is token-billed, including audio output. Check the live rate-limit page and current project tier before scaling.
+
+## 8. Acceptance gate for the first passage
+
+A sample can be marked accepted only when all are true:
+
+- The complete §2 text is present in the audio.
+- No unexplained insertions, omissions, or paraphrases remain.
+- Proper names, compounds, endings, and punctuation are intelligible and natural in Russian.
+- The narrator sounds engaging without exaggerated acting.
+- No audible clipping, dropouts, harsh transitions, or unexplained silence occurs.
+- The listening rubric is completed and the raw WAV, mastered WAV, transcript, and manifest are saved.
+
+The first run is an experiment, not publication approval.
