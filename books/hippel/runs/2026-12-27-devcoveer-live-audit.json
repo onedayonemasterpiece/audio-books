@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-27T12:40:25Z",
+  "purpose": "Read-only reconciliation of Hippel audiobook Kaggle state; not an audio-generation run.",
+  "kaggle": {
+    "actor": "zigomaro",
+    "devcoveer_cli_executable": "/home/dev/.local/bin/kaggle",
+    "invocation_route": "DevCoveer kaggle_cli with project=regional-knowledge-base; account routing selected zigomaro",
+    "authentication": "confirmed",
+    "kernel": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "current_status": "KernelWorkerStatus.COMPLETE",
+    "last_run_time_as_reported_by_cli": "2026-12-27 10:39:39.517000",
+    "latest_outputs": [
+      {
+        "filename": "hippel_live_preflight.json",
+        "size_bytes": 86,
+        "sha256": "3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7",
+        "content": {
+          "status": "blocked_missing_kaggle_secret",
+          "required_secret": "GEMINI_API_KEY"
+        }
+      },
+      {
+        "filename": "hippel-gemini-live-audiobook-lab.log",
+        "size_bytes": 4581,
+        "sha256": "d41d13507504d731fb77e4cf217790640cc678adbf1fece98be65ba435da4b2b"
+      }
+    ],
+    "log_markers": {
+      "task_run_id": "650c2f71-7e64-49db-a22e-42d2f3ac99ce",
+      "section": "§ 2. Семья",
+      "words": 422,
+      "paragraphs": 8,
+      "source_commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+      "source_blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+      "credential_available": false,
+      "provider_call_attempted": false,
+      "audio_generated": false
+    },
+    "audio_manifest_present": false,
+    "wav_or_flac_present": false,
+    "temporary_datasets_search": "No datasets found for search hippel"
+  },
+  "secure_runner_job": {
+    "job_id": "job_cbc26de594aff547176cb372",
+    "started_at_utc": "2026-12-27T11:31:35.196Z",
+    "finished_at_utc": "2026-12-27T11:31:58.379Z",
+    "duration_ms": 21877,
+    "status": "failed",
+    "exit_code": 2,
+    "stdout": "{\"status\":\"failed\",\"error_type\":\"RuntimeError\"}",
+    "phase_and_root_cause": "UNKNOWN; this failed-job output did not preserve the phase or safe error code",
+    "successful_kernel_push": false,
+    "datasets_found_afterward": false
+  },
+  "runner_source": {
+    "github_branch": "book/hippel",
+    "github_file": "books/hippel/tools/secure_kaggle_runner.py",
+    "current_github_blob_sha": "b12e5d3b284fa72603cc7309ead7b1a45a7b32a6",
+    "current_github_source_contains_import_re": true,
+    "current_github_source_extracts_kernel_version_from_push": true,
+    "stale_devcoveer_runtime_copy_sha256": "1e4f8987abe7c7d663d0714cdb23bff4e3082594053aad618596bb2d2f901664",
+    "stale_runtime_copy_missing_import_re": true,
+    "stale_runtime_copy_must_not_be_reused": true,
+    "failure_receipt_gap": "The outer runner exception handler emits a redacted phase/error code, but does not write the normal durable JSON receipt on exception."
+  },
+  "live_authority": {
+    "observed_at_utc": "2026-12-27T12:38:32Z",
+    "service_binding_present": true,
+    "consumer_audiobooks_present": false,
+    "model_gemini_live_1_present": false,
+    "gemini_live_1_quota_policy_present": false,
+    "only_legacy_live_models_seen": [
+      "gemini-3.5-transcribe-live",
+      "gemini-3.8-live",
+      "gemini-3.8-live-extended-thinking"
+    ],
+    "existing_policy_group": "gemini-live",
+    "decision": "Fail closed; do not call Google until the audiobooks consumer, gemini-live-1 model registration, and current model-specific numeric policies are deployed through the authorized owner path."
+  },
+  "related_pull_request": {
+    "url": "https://github.com/onedayonemasterpiece/ai-resource-control/pull/37",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head_sha": "c8f47784149b2d7fd1e631ce13dbdf72cfd8444d",
+    "deployment_status": "source-only; migration not applied; no enabled numeric quota policy rows"
+  },
+  "confirmed_next_steps": [
+    "Do not repeat the stale DevCoveer runtime copy; re-stage the current runner source from audio-books/book/hippel.",
+    "Fix exception-path durable receipts before the next secure push.",
+    "Complete authorized production deployment and model-specific quota enrollment for audiobooks/gemini-live-1.",
+    "Then run one controlled Kaggle kernel, download and hash the audio, verify both temporary datasets were deleted from the authenticated inventory, and listen to the complete sample."
+  ]
+}
