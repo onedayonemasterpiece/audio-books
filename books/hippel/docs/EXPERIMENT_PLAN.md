@@ -32,10 +32,10 @@ Kaggle's unauthenticated request to `raw.githubusercontent.com` returned HTTP 40
 ### Kaggle execution evidence — 2026-12-27
 
 - Kernel: [zigomaro/hippel-gemini-live-audiobook-lab](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version 2.
-- Status read-back: \`KernelWorkerStatus.COMPLETE\`.
-- Notebook task marker: \`650c2f71-7e64-49db-a22e-42d2f3ac99ce\`.
+- Status read-back: `KernelWorkerStatus.COMPLETE`.
+- Notebook task marker: `650c2f71-7e64-49db-a22e-42d2f3ac99ce`.
 - The log confirms §2 has 422 words and 8 paragraphs and the source commit/blob SHA match the pinned translation.
-- The log reports \`Gemini credential available: False\`; output read-back is \`hippel_live_preflight.json\` with \`blocked_missing_kaggle_secret\` (86 bytes; SHA-256 \`3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7\`).
+- The log reports `Gemini credential available: False`; output read-back is `hippel_live_preflight.json` with `blocked_missing_kaggle_secret` (86 bytes; SHA-256 `3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7`).
 - No WAV/FLAC, transcript, or manifest was generated because the Live API was not called. See [run receipt](../runs/2026-12-27-kaggle-v2-preflight.json).
 
 ## 3. Main hypothesis: Live as a text-to-voice renderer
