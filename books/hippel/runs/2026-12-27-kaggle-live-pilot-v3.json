@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "created_at": "2026-12-27T16:25:34+02:00",
+  "created_at": "2026-12-27T14:36:15.428340Z",
   "status": "complete_blocked_no_audio",
-  "task_run_id": "5a6b7c8d-9012-4e3f-a456-7890abcdef12",
+  "task_run_id": "6c9d0e1f-2345-4a67-b890-1c2d3e4f5061",
   "kaggle": {
     "profile": "zigomaro",
     "project_route": "regional-knowledge-base",
@@ -56,12 +56,9 @@
     "secret_available": false,
     "provider_call_attempted": false,
     "audio_generated": false,
-    "expected_outputs": [
-      "run_receipt.json",
-      "hippel_section_02_live_raw.wav",
-      "hippel_section_02_live.flac",
-      "hippel_section_02_live_transcript.txt"
-    ],
+    "legacy_receipt_status": "blocked_missing_dedicated_audiobooks_secret",
+    "corrected_interpretation": "blocked_secret_lookup_error; ConnectionError does not prove that the alias is absent",
+    "secret_lookup_error_type": "ConnectionError",
     "code_review": {
       "reviewed_after_push": true,
       "v3_can_generate_audio": false,
@@ -83,29 +80,26 @@
         "repository_notebook_commit": "f6fcb4d7ac612c2c319b110877503d74f355f676",
         "repository_notebook_blob_sha": "d2588ae7500e892e0d70e4ba60b5013a49b337ef",
         "corrected_task_run_id": "6c9d0e1f-2345-4a67-b890-1c2d3e4f5061",
-        "corrected_stage": ".devcoveer/runtime-tmp/hippel-audiobook-v4-stage-20261227",
-        "corrected_stage_validation": "PASS; not pushed while v3 remains queued"
+        "next_executed_notebook_version": 5,
+        "final_current_execution_versions": [
+          5,
+          6,
+          7
+        ]
       }
     },
-    "secret_lookup_error_type": "ConnectionError",
-    "block_reason": "Kaggle UserSecretsClient lookup for AUDIOBOOKS_GEMINI_API_KEY failed with ConnectionError; the run did not contact Gemini. This does not distinguish an absent alias from an unavailable Kaggle Secrets service.",
-    "nbconvert_warning": "Notebook export logged invalid markdown_cell additional properties (execution_count/outputs) after execution; fix notebook cell serialization before next push.",
-    "quality_review": "not_started_no_audio"
+    "nbconvert_error": "Kaggle v3 log recorded invalid markdown-cell extra properties (execution_count/outputs); corrected in v5 and nbconvert succeeds."
   },
   "limitations": [
-    "Kernel version 3 reached terminal KernelWorkerStatus.COMPLETE under Kaggle profile zigomaro.",
-    "The dedicated AUDIOBOOKS_GEMINI_API_KEY lookup returned ConnectionError; availability of the alias itself is therefore unresolved.",
-    "provider_call_attempted=false and audio_generated=false; no Gemini request was made.",
-    "Only run_receipt.json and the Kaggle log were downloaded. WAV, FLAC and transcript artifacts are absent.",
-    "The Kaggle log records nbconvert schema errors because markdown cells contained code-cell-only outputs/execution_count fields.",
-    "The current v4 draft is not yet a launched Kaggle version; it still needs valid markdown-cell serialization and a verified Secret lookup.",
-    "The one-shot direct pilot does not replace the shared ai-resource-control audiobooks consumer and model-specific quota rollout.",
-    "Listening review is not started because no audio exists."
+    "Kernel version 3 reached terminal COMPLETE under Kaggle profile zigomaro.",
+    "The only downloaded files are run_receipt.json and the Kaggle log.",
+    "No Gemini request was made; WAV, FLAC and transcript artifacts are absent.",
+    "The original receipt status said blocked_missing_dedicated_audiobooks_secret, but its ConnectionError is not proof the alias was absent; later v6/v7 traced it to an underlying HTTPError 400 with an empty body.",
+    "Listening review did not start because no audio exists."
   ],
-  "completed_at": "2026-12-27T14:36:15.429392Z",
-  "next_action": [
-    "Resolve the Kaggle UserSecretsClient ConnectionError and verify the dedicated AUDIOBOOKS_GEMINI_API_KEY alias can be read without exposing its value.",
-    "Correct notebook staging so markdown cells do not contain outputs or execution_count; validate the finished .ipynb with nbformat validation.",
-    "Only after these checks, push one new version under the existing zigomaro kernel and verify run_receipt.json plus WAV/FLAC outputs."
-  ]
+  "timestamps": {
+    "started_at_utc": "2026-12-27T14:36:15.428340Z",
+    "finished_at_utc": "2026-12-27T14:36:15.429392Z"
+  },
+  "superseded_by": "2026-12-27-kaggle-live-pilot-v5-v7.json"
 }
