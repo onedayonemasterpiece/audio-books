@@ -345,12 +345,14 @@ def main() -> int:
                 [kaggle, "kernels", "push", "-p", str(staged_kernel), "--timeout", str(args.timeout_seconds)],
                 timeout=900,
             )
-            if push.returncode != 0:
-                state = kernel_state(kaggle, kernel_ref)
-                if state == "UNKNOWN":
-                    status_detail = "push_outcome_unknown_datasets_retained"
-                    terminal_state = state
-                    raise RuntimeError("kernel_push_outcome_unknown")
+            push_accepted = (
+                push.returncode == 0
+                and re.search(r"Kernel version\\s+\\d+\\s+successfully pushed", push.stdout, re.IGNORECASE) is not None
+            )
+            if not push_accepted:
+                status_detail = "push_outcome_unknown_datasets_retained"
+                terminal_state = "UNKNOWN"
+                raise RuntimeError("kernel_push_outcome_unknown")
             started = time.monotonic()
             while True:
                 terminal_state = kernel_state(kaggle, kernel_ref)
@@ -380,15 +382,8 @@ def main() -> int:
 
             # A timeout/unknown status deliberately retains the inputs. A known
             # terminal status is the only point at which the two datasets are deleted.
-            if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED"):
-                for ref in dataset_refs:
-                    cleanup_results[ref] = delete_dataset(kaggle, ref)
-            elif not push_attempted:
-                for ref in dataset_refs:
-                    cleanup_results[ref] = delete_dataset(kaggle, ref)
-
     finally:
-        if not push_attempted:
+        if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED") or not push_attempted:
             for ref in dataset_refs:
                 cleanup_results.setdefault(ref, delete_dataset(kaggle, ref))
 
