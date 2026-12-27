@@ -155,7 +155,7 @@ Compare at least two controlled narration directions on identical text and voice
 2. Read the exact current runner job/process result and its durable receipt, if present. Recover `task_run_id`, kernel version, dataset refs and phase. Do not start a new run merely because a prior window stopped responding.
 3. Query the official Kaggle CLI as profile `zigomaro`: list the exact kernel/version/status and its latest outputs; also enumerate both temporary dataset slugs. Reconcile any active or unknown kernel before deciding whether a new push is safe.
 4. Compare those live results with committed receipts. Record each observation with timestamp, exact status, task/run/version identifiers, output filenames/checksums and dataset cleanup read-back.
-5. Fix and test the confirmed runner defect and exception-safe cleanup/receipt behavior before a subsequent push. Verify that no live run still needs the old datasets.
+5. Re-stage the current runner source from `book/hippel` into DevCoveer and validate that exact staged file; do not reuse `.devcoveer/runtime-tmp/hippel-launcher/secure_kaggle_runner.py` until it is synchronized. Verify no live run needs the old datasets.
 6. Re-check the production Live authority and PR #37 deployment state. Do not bypass missing consumer/model/policy admission.
 7. Only then make one controlled secure launch. Poll to a terminal status, download output, and verify both private datasets were deleted and are absent from the authenticated inventory.
 8. Do not mark the audio experiment as successful until a WAV/FLAC with checksum exists, the complete sample has been listened to, and the quality rubric is filled in.
@@ -196,7 +196,7 @@ This is a new read-only reconciliation; it supersedes the earlier assumption tha
 
 - GitHub branch `book/hippel` currently has runner blob `b12e5d3b284fa72603cc7309ead7b1a45a7b32a6`. It includes `import re` and captures the pushed kernel version.
 - The DevCoveer runtime-temp copy at `.devcoveer/runtime-tmp/hippel-launcher/secure_kaggle_runner.py` has SHA-256 `1e4f8987abe7c7d663d0714cdb23bff4e3082594053aad618596bb2d2f901664` and is stale: it lacks `import re`. **Do not execute that stale copy**; re-stage from the current GitHub branch source.
-- The current GitHub runner's top-level exception handler still emits a redacted phase/error code without writing the normal durable JSON run receipt for exception paths. Fix that before the next secure push, so task ID, kernel ref, push-attempted state, last kernel status, dataset refs and cleanup result survive an exception without storing secrets/ciphertext.
+- The current GitHub runner catches execution exceptions inside `main()`, records only a fixed safe error code/type, performs fail-safe cleanup (retaining datasets when push status is unknown/nonterminal), and then writes the normal redacted JSON receipt. The outer wrapper handles unexpected errors outside that run context. The historical failed job did not expose a phase/receipt, so it remains unknown which exact source bytes it executed.
 
 ### Production Live admission is the actual blocker
 
