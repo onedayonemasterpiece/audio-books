@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27 (secure Kaggle preflight completed; Live admission remains blocked)  
+**Last updated:** 2026-12-27 (Kaggle account-routing incident reconciled; target-account launch still pending)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
