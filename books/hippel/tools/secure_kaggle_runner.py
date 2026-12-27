@@ -40,6 +40,8 @@ SAFE_RUNTIME_CODES = {
     "key_dataset_ref_mismatch",
     "kernel_push_outcome_unknown",
     "kaggle_command_failed",
+    "kaggle_dataset_not_ready",
+    "kernel_dataset_sources_not_attached",
 }
 
 REMOTE_SECRET_SOURCE = r'''
@@ -109,6 +111,32 @@ def kaggle_command(binary: str, argv: list[str], *, cwd: Path | None = None, tim
     return require_ok(run([binary, *argv], cwd=cwd, timeout=timeout), "kaggle_command_failed")
 
 
+def dataset_version_when_ready(kaggle: str, dataset_ref: str, timeout_seconds: int = 300) -> int:
+    """Wait until Kaggle has finished publishing a dataset version."""
+    started = time.monotonic()
+    while time.monotonic() - started < timeout_seconds:
+        result = run(
+            [kaggle, "datasets", "status", dataset_ref, "--format", "json"],
+            timeout=60,
+        )
+        if result.returncode == 0:
+            output = result.stdout.strip()
+            position = output.find("{")
+            if position >= 0:
+                try:
+                    payload = json.loads(output[position:])
+                except Exception:
+                    payload = {}
+                status = str(payload.get("status") or "").lower()
+                version = payload.get("current_version_number")
+                if status == "ready" and isinstance(version, int) and version > 0:
+                    return version
+                if status in {"error", "failed", "deleted"}:
+                    raise RuntimeError("kaggle_dataset_not_ready")
+        time.sleep(5)
+    raise RuntimeError("kaggle_dataset_not_ready")
+
+
 def create_dataset(
     kaggle: str,
     owner: str,
@@ -132,8 +160,10 @@ def create_dataset(
         json.dumps(metadata, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    dataset_ref = f"{owner}/{slug}"
     kaggle_command(kaggle, ["datasets", "create", "-p", str(folder), "-q", "-r", "zip"], timeout=900)
-    return f"{owner}/{slug}"
+    dataset_version_when_ready(kaggle, dataset_ref)
+    return dataset_ref
 
 
 def kernel_state(kaggle: str, kernel_ref: str) -> str:
@@ -265,6 +295,10 @@ def main() -> int:
     kernel_version: int | None = None
     error_code: str | None = None
     error_type: str | None = None
+    failure_phase: str | None = None
+    dataset_sources_readback: list[str] = []
+    dataset_sources_verified = False
+    invalid_dataset_sources_warning = False
 
     try:
         # Remote side reads secrets but emits only Fernet ciphertext and the
@@ -390,10 +424,42 @@ def main() -> int:
             push_accepted = push.returncode == 0 and push_match is not None
             if push_match is not None:
                 kernel_version = int(push_match.group(1))
+            invalid_dataset_sources_warning = bool(
+                re.search(
+                    r"invalid dataset sources|not valid dataset sources",
+                    push.stdout,
+                    re.IGNORECASE,
+                )
+            )
             if not push_accepted:
                 status_detail = "push_outcome_unknown_datasets_retained"
                 terminal_state = "UNKNOWN"
                 raise RuntimeError("kernel_push_outcome_unknown")
+
+            # The CLI can report a successful kernel push while silently
+            # dropping invalid dataset sources. Read the saved server metadata
+            # back before accepting the attachment.
+            CURRENT_PHASE = "verify_kernel_dataset_sources"
+            readback_dir = work_root / "kernel-readback"
+            readback_dir.mkdir()
+            readback = run(
+                [kaggle, "kernels", "pull", kernel_ref, "-p", str(readback_dir), "-m"],
+                timeout=180,
+            )
+            readback_meta_path = readback_dir / "kernel-metadata.json"
+            if readback.returncode == 0 and readback_meta_path.is_file():
+                try:
+                    readback_meta = json.loads(readback_meta_path.read_text(encoding="utf-8"))
+                    dataset_sources_readback = [
+                        str(item) for item in (readback_meta.get("dataset_sources") or [])
+                    ]
+                    dataset_sources_verified = (
+                        sorted(dataset_sources_readback) == sorted(dataset_refs)
+                    )
+                except Exception:
+                    dataset_sources_verified = False
+            if not dataset_sources_verified:
+                status_detail = "kernel_dataset_sources_not_attached"
             CURRENT_PHASE = "wait_for_terminal_kernel"
             started = time.monotonic()
             while True:
@@ -428,6 +494,7 @@ def main() -> int:
             # A timeout/unknown status deliberately retains the inputs. A known
             # terminal status is the only point at which the two datasets are deleted.
     except Exception as exc:
+        failure_phase = CURRENT_PHASE
         error_type = type(exc).__name__
         message = str(exc)
         error_code = (
@@ -451,9 +518,14 @@ def main() -> int:
         "kernel_status": terminal_state,
         "status_detail": status_detail,
         "phase": CURRENT_PHASE,
+        "failure_phase": failure_phase,
         "push_attempted": push_attempted,
         "push_accepted": push_accepted,
         "kernel_version": kernel_version,
+        "dataset_sources_expected": dataset_refs,
+        "dataset_sources_readback": dataset_sources_readback,
+        "dataset_sources_verified": dataset_sources_verified,
+        "invalid_dataset_sources_warning": invalid_dataset_sources_warning,
         "error_code": error_code,
         "error_type": error_type,
         "temporary_datasets": dataset_refs,
@@ -492,7 +564,13 @@ def main() -> int:
         "receipt": str(receipt_path),
     }, ensure_ascii=False))
     cleanup_complete = len(cleanup_results) == len(dataset_refs) and all(cleanup_results.values())
-    return 0 if error_code is None and terminal_state == "COMPLETE" and cleanup_complete else 1
+    return 0 if (
+        error_code is None
+        and terminal_state == "COMPLETE"
+        and cleanup_complete
+        and dataset_sources_verified
+        and not invalid_dataset_sources_warning
+    ) else 1
 
 
 if __name__ == "__main__":
