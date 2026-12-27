@@ -1,6 +1,6 @@
 # Hippel audiobook laboratory — experiment plan
 
-**Status:** Secure Kaggle preflight completed end-to-end. Encrypted authority delivery, dataset attachment, notebook execution, metadata verification and temporary-dataset cleanup are confirmed. Audio generation is currently blocked by missing production admission for the `audiobooks` consumer and `gemini-live-1` model-specific numeric quota policies; do not add a raw `GEMINI_API_KEY` Kaggle Secret.  
+**Status:** No new Hippel run has been verified under the target Kaggle account `zigomaro` since `2026-12-27T10:39:39.517000Z`. A later secure preflight executed under `richss777` because of a DevCoveer routing mistake; it is recorded as out-of-scope and does not count as a project run. A profile-correct secure launcher is still required. Separately, production Live admission remains blocked for `audiobooks` / `gemini-live-1`; do not add a raw `GEMINI_API_KEY` Kaggle Secret.  
 **Branch:** `book/hippel`  
 **Date:** 2026-12-27
 
