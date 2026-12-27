@@ -93,12 +93,19 @@
     "quality_review": "not_started_no_audio"
   },
   "limitations": [
-    "No terminal Kaggle execution result has been observed; current provider status is QUEUED.",
-    "This notebook version only checks the dedicated audiobook secret alias. It does not read or fall back to keys assigned to other products.",
-    "The direct pilot path is one-shot and is not a replacement for the pending shared ai-resource-control audiobook consumer/policy rollout.",
-    "Listening review remains required even if audio is generated.",
-    "Post-push review found two notebook source defects: SYSTEM_INSTRUCTION is undefined and prompt newlines are double-escaped. Version 3 cannot generate audio; if the dedicated secret is present, it fails before opening a Live session.",
-    "The v3 provider_call_attempted flag is set before entering the failing function and therefore cannot be treated as proof of a provider call."
+    "Kernel version 3 reached terminal KernelWorkerStatus.COMPLETE under Kaggle profile zigomaro.",
+    "The dedicated AUDIOBOOKS_GEMINI_API_KEY lookup returned ConnectionError; availability of the alias itself is therefore unresolved.",
+    "provider_call_attempted=false and audio_generated=false; no Gemini request was made.",
+    "Only run_receipt.json and the Kaggle log were downloaded. WAV, FLAC and transcript artifacts are absent.",
+    "The Kaggle log records nbconvert schema errors because markdown cells contained code-cell-only outputs/execution_count fields.",
+    "The current v4 draft is not yet a launched Kaggle version; it still needs valid markdown-cell serialization and a verified Secret lookup.",
+    "The one-shot direct pilot does not replace the shared ai-resource-control audiobooks consumer and model-specific quota rollout.",
+    "Listening review is not started because no audio exists."
   ],
-  "completed_at": "2026-12-27T14:36:15.429392Z"
+  "completed_at": "2026-12-27T14:36:15.429392Z",
+  "next_action": [
+    "Resolve the Kaggle UserSecretsClient ConnectionError and verify the dedicated AUDIOBOOKS_GEMINI_API_KEY alias can be read without exposing its value.",
+    "Correct notebook staging so markdown cells do not contain outputs or execution_count; validate the finished .ipynb with nbformat validation.",
+    "Only after these checks, push one new version under the existing zigomaro kernel and verify run_receipt.json plus WAV/FLAC outputs."
+  ]
 }
