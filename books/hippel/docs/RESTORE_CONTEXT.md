@@ -171,3 +171,46 @@ Compare at least two controlled narration directions on identical text and voice
 - Gemini Live model information: https://ai.google.dev/gemini-api/docs/models/gemini-live-1
 - Live API SDK tutorial: https://ai.google.dev/gemini-api/docs/live-api/get-started-sdk
 - Gemini rate limits: https://ai.google.dev/gemini-api/docs/rate-limits
+
+
+## 12. DevCoveer and Kaggle live read-back — 2026-12-27
+
+This is a new read-only reconciliation; it supersedes the earlier assumption that the local Kaggle CLI identity was unavailable.
+
+### Kaggle actor and current kernel
+
+- The official DevCoveer CLI is authenticated as `zigomaro`. The working invocation is `kaggle_cli(project="regional-knowledge-base", argv=[...])`; DevCoveer routes non-`events-bot*` projects to `zigomaro`. Passing `profile` to the current top-level wrapper was rejected as an unexpected field; this did **not** indicate missing Kaggle authentication.
+- `kernels status zigomaro/hippel-gemini-live-audiobook-lab` returned exit code 0 and `KernelWorkerStatus.COMPLETE`.
+- `kernels list --mine --search hippel` returned the kernel with CLI-reported `lastRunTime=2026-12-27 10:39:39.517000`.
+- Downloaded current kernel outputs: only `hippel_live_preflight.json` (86 bytes, SHA-256 `3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7`) and `hippel-gemini-live-audiobook-lab.log` (4,581 bytes, SHA-256 `d41d13507504d731fb77e4cf217790640cc678adbf1fece98be65ba435da4b2b`).
+- The preflight JSON says `blocked_missing_kaggle_secret`, `required_secret=GEMINI_API_KEY`. The log confirms task marker `650c2f71-7e64-49db-a22e-42d2f3ac99ce`, §2 «Семья», 422 words, 8 paragraphs, and the pinned source commit/blob above. No provider call occurred; no audio manifest, WAV or FLAC exists.
+- Authenticated inventory search for `hippel` returned `No datasets found`; no temporary Hippel datasets are currently listed.
+
+### Failed later secure-runner job
+
+- DevCoveer job `job_cbc26de594aff547176cb372` started at `2026-12-27T11:31:35.196Z`, finished at `2026-12-27T11:31:58.379Z`, duration 21,877 ms, status `failed`, exit code 2.
+- Its captured stdout was only `{"status":"failed","error_type":"RuntimeError"}`. The failure phase and root cause are therefore **UNKNOWN**; do not infer them from the later source inspection.
+- Kaggle's reported last-run time did not advance to this job and there are no temporary datasets in the authenticated inventory. No successful secure kernel push is evidenced.
+
+### Current source versus stale runtime copy
+
+- GitHub branch `book/hippel` currently has runner blob `b12e5d3b284fa72603cc7309ead7b1a45a7b32a6`. It includes `import re` and captures the pushed kernel version.
+- The DevCoveer runtime-temp copy at `.devcoveer/runtime-tmp/hippel-launcher/secure_kaggle_runner.py` has SHA-256 `1e4f8987abe7c7d663d0714cdb23bff4e3082594053aad618596bb2d2f901664` and is stale: it lacks `import re`. **Do not execute that stale copy**; re-stage from the current GitHub branch source.
+- The current GitHub runner's top-level exception handler still emits a redacted phase/error code without writing the normal durable JSON run receipt for exception paths. Fix that before the next secure push, so task ID, kernel ref, push-attempted state, last kernel status, dataset refs and cleanup result survive an exception without storing secrets/ciphertext.
+
+### Production Live admission is the actual blocker
+
+A read-only query from the trusted production container at `2026-12-27T12:38:32Z` confirmed:
+
+- Authority URL and service credential bindings are present; the six Google key aliases are present in the container (only presence was checked; no values were read or emitted).
+- Consumer `audiobooks` is absent.
+- Model `gemini-live-1` is absent.
+- No numeric quota policies exist for a `gemini-live-1` group. The returned model/policy rows are only the older `gemini-3.5-transcribe-live`, `gemini-3.8-live`, and `gemini-3.8-live-extended-thinking` under the legacy `gemini-live` group.
+- `ai-resource-control` PR #37 is still OPEN and DRAFT, head `c8f47784149b2d7fd1e631ce13dbdf72cfd8444d`. Its body says the source-only migration has not been applied and deliberately creates no enabled numeric policy rows.
+
+Do not bypass this with legacy `gemini-3.8-live` quotas or a raw provider key. The current notebook must fail closed until the authorized owner path deploys the `audiobooks` consumer, registers `gemini-live-1`, and enables current model-specific numeric quota policies.
+
+### Reconciliation artifact and next action
+
+- Full machine-readable evidence: [`2026-12-27-devcoveer-live-audit.json`](../runs/2026-12-27-devcoveer-live-audit.json).
+- Next action: fix exception-path receipts in the current runner source; do not reuse the stale runtime copy; wait for authorized production admission deployment and model-specific quotas; then launch one secure Kaggle run, verify terminal status and deletion of both temporary datasets, and listen to the complete generated audio before accepting it.
