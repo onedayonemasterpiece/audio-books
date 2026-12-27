@@ -21,6 +21,10 @@ This branch isolates the first audiobook experiment for Theodor Gottlieb von Hip
 - Enable Internet so the notebook can install \`google-genai\` and call the Live API.
 - From the repository root, push this notebook with \`kaggle kernels push -p books/hippel/notebooks\`.
 
+## Current run status
+
+Kaggle kernel version 2 completed successfully as a preflight run. The selected §2 source was verified as 422 words in 8 paragraphs. Audio generation is currently blocked because the Kaggle Secret `GEMINI_API_KEY` was not present; no audio file was produced yet.
+
 ## Documents
 
 - [Experiment plan](docs/EXPERIMENT_PLAN.md)
