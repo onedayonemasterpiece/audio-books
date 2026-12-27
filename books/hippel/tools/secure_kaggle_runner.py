@@ -347,7 +347,7 @@ def main() -> int:
             )
             push_accepted = (
                 push.returncode == 0
-                and re.search(r"Kernel version\\s+\\d+\\s+successfully pushed", push.stdout, re.IGNORECASE) is not None
+                and re.search(r"Kernel version\s+\d+\s+successfully pushed", push.stdout, re.IGNORECASE) is not None
             )
             if not push_accepted:
                 status_detail = "push_outcome_unknown_datasets_retained"
