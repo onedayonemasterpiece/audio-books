@@ -236,6 +236,7 @@ def main() -> int:
     cleanup_results: dict[str, bool] = {}
     output_dir: Path | None = None
     status_detail = "not_started"
+    preflight_status: str | None = None
 
     try:
         # Remote side reads secrets but emits only Fernet ciphertext and the
@@ -379,7 +380,9 @@ def main() -> int:
                 preflight = output_dir / "hippel_live_preflight.json"
                 if preflight.is_file():
                     try:
-                        status_detail += ":" + str(json.loads(preflight.read_text(encoding="utf-8")).get("status"))
+                        preflight_payload = json.loads(preflight.read_text(encoding="utf-8"))
+                        preflight_status = str(preflight_payload.get("status") or "")
+                        status_detail += ":" + preflight_status
                     except Exception:
                         status_detail += ":preflight_json_invalid"
 
@@ -407,7 +410,10 @@ def main() -> int:
             "version": "0.1.14",
             "wheel_sha256": wheel_sha256 if "wheel_sha256" in locals() else None,
         },
-        "provider_call_authorized_by_notebook_preflight": False,
+        "live_preflight_status": preflight_status,
+        "provider_call_attempted": bool(output_dir and (output_dir / "hippel_live_manifest.json").is_file()),
+        "audio_manifest_present": bool(output_dir and (output_dir / "hippel_live_manifest.json").is_file()),
+        "audio_generated": bool(output_dir and (output_dir / "hippel_live_manifest.json").is_file()),
         "output_directory": str(output_dir) if output_dir else None,
     }
     receipt_path = args.receipt or (kernel_path.parent / "runs" / f"{run_id}-secure-preflight.json")
