@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at": "2026-12-27T16:25:34+02:00",
-  "status": "queued_known_code_defect",
+  "status": "complete_blocked_no_audio",
   "task_run_id": "5a6b7c8d-9012-4e3f-a456-7890abcdef12",
   "kaggle": {
     "profile": "zigomaro",
@@ -9,10 +9,31 @@
     "kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
     "kernel_version": 3,
     "push_result": "success",
-    "current_status": "KernelWorkerStatus.QUEUED",
+    "current_status": "KernelWorkerStatus.COMPLETE",
     "source_readback_sha256": "98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0",
     "source_readback_bytes": 19282,
-    "private": true
+    "private": true,
+    "last_run_time": "2026-12-27T14:35:51.440000Z",
+    "output_download": {
+      "observed_at": "2026-12-27T15:15:09Z",
+      "files": [
+        {
+          "path": "run_receipt.json",
+          "bytes": 931,
+          "sha256": "91d95e538c2f462721d88d106754f50136ce34990d6de6dd1becbcc8593b2f45"
+        },
+        {
+          "path": "hippel-gemini-live-audiobook-lab.log",
+          "bytes": 9937,
+          "sha256": "7ca42e7f2ae9bd68538d011df731604f28dfec587aff390f29b455a04a8016d5"
+        }
+      ],
+      "absent": [
+        "hippel_section_02_live_raw.wav",
+        "hippel_section_02_live.flac",
+        "hippel_section_02_live_transcript.txt"
+      ]
+    }
   },
   "source": {
     "repo": "onedayonemasterpiece/idea-hub",
@@ -32,8 +53,8 @@
     "max_provider_sessions": 1,
     "automatic_retries": false,
     "secret_alias": "AUDIOBOOKS_GEMINI_API_KEY",
-    "secret_available": "UNKNOWN_until_notebook_executes",
-    "provider_call_attempted": "UNKNOWN_until_terminal_receipt",
+    "secret_available": false,
+    "provider_call_attempted": false,
     "audio_generated": false,
     "expected_outputs": [
       "run_receipt.json",
@@ -65,7 +86,11 @@
         "corrected_stage": ".devcoveer/runtime-tmp/hippel-audiobook-v4-stage-20261227",
         "corrected_stage_validation": "PASS; not pushed while v3 remains queued"
       }
-    }
+    },
+    "secret_lookup_error_type": "ConnectionError",
+    "block_reason": "Kaggle UserSecretsClient lookup for AUDIOBOOKS_GEMINI_API_KEY failed with ConnectionError; the run did not contact Gemini. This does not distinguish an absent alias from an unavailable Kaggle Secrets service.",
+    "nbconvert_warning": "Notebook export logged invalid markdown_cell additional properties (execution_count/outputs) after execution; fix notebook cell serialization before next push.",
+    "quality_review": "not_started_no_audio"
   },
   "limitations": [
     "No terminal Kaggle execution result has been observed; current provider status is QUEUED.",
@@ -74,5 +99,6 @@
     "Listening review remains required even if audio is generated.",
     "Post-push review found two notebook source defects: SYSTEM_INSTRUCTION is undefined and prompt newlines are double-escaped. Version 3 cannot generate audio; if the dedicated secret is present, it fails before opening a Live session.",
     "The v3 provider_call_attempted flag is set before entering the failing function and therefore cannot be treated as proof of a provider call."
-  ]
+  ],
+  "completed_at": "2026-12-27T14:36:15.429392Z"
 }
