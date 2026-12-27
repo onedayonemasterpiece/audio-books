@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-27T10:40:56Z",
+  "repository": "onedayonemasterpiece/audio-books",
+  "branch": "book/hippel",
+  "kaggle_profile": "zigomaro",
+  "kernel_slug": "hippel-gemini-live-audiobook-lab",
+  "kernel_url": "https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab",
+  "kernel_version": 2,
+  "kernel_status": "KernelWorkerStatus.COMPLETE",
+  "task_run_id": "650c2f71-7e64-49db-a22e-42d2f3ac99ce",
+  "translation_source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzuege-ru/parts/001.md",
+    "blob_sha": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section": "§ 2. Семья",
+    "word_count": 422,
+    "paragraphs": 8
+  },
+  "preflight_output": {
+    "filename": "hippel_live_preflight.json",
+    "size_bytes": 86,
+    "sha256": "3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7",
+    "status": "blocked_missing_kaggle_secret",
+    "required_secret": "GEMINI_API_KEY"
+  },
+  "audio_generated": false,
+  "live_api_called": false,
+  "next_blocker": "Add GEMINI_API_KEY as a Kaggle Secret and rerun kernel.",
+  "note": "Kernel v1 failed before model invocation because Kaggle could not anonymously fetch the private idea-hub file (HTTP 404). Kernel v2 embeds only the approved 422-word pilot excerpt with provenance and completed its preflight. No API key value was read, copied, or stored."
+}
