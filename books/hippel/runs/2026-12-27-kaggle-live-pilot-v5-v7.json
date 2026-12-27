@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-27T15:42:00Z",
+  "status": "complete_blocked_before_gemini_no_audio",
+  "project": {
+    "repository": "onedayonemasterpiece/audio-books",
+    "branch": "book/hippel"
+  },
+  "source": {
+    "repo": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob_sha": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section": "§ 2. Семья",
+    "word_count": 422,
+    "paragraphs": 8,
+    "validation": "PASS"
+  },
+  "target": {
+    "kaggle_profile": "zigomaro",
+    "project_route": "regional-knowledge-base",
+    "kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "private": true,
+    "model": "gemini-live-1",
+    "voice": "Aoede",
+    "api_version": "v1beta",
+    "max_provider_sessions_per_run": 1,
+    "automatic_provider_retries": false,
+    "secret_alias_checked_only": "AUDIOBOOKS_GEMINI_API_KEY"
+  },
+  "versions": [
+    {
+      "version": 5,
+      "task_run_id": "d50f4ad8-f721-4b1f-84d0-77b9c9b8ba72",
+      "notebook_commit": "72a1c81d2c13f93eaf3e06282d83a7daeace43c8",
+      "status_history": [
+        "QUEUED",
+        "RUNNING",
+        "COMPLETE"
+      ],
+      "source_validation": "PASS",
+      "nbformat_validation": "PASS",
+      "nbconvert": "PASS",
+      "started_at_utc": "2026-12-27T15:32:38.133765Z",
+      "finished_at_utc": "2026-12-27T15:32:38.134598Z",
+      "receipt": {
+        "path": "run_receipt.json",
+        "bytes": 1128,
+        "sha256": "24d75cbe81ca29cced2cbc498159e9e8a218ec4d9f251d15e0833ebb96d91ea3"
+      },
+      "log": {
+        "path": "hippel-gemini-live-audiobook-lab.log",
+        "bytes": 4871,
+        "sha256": "a6768ff1f31e751ca88136d2a4d1755e6330bf221a74580ac4914f5b0b7ec7eb"
+      },
+      "secret_lookup": {
+        "status": "blocked_secret_lookup_error",
+        "exception_type": "ConnectionError",
+        "safe_detail": "Connection error trying to communicate with service."
+      },
+      "provider_call_attempted": false,
+      "audio_generated": false
+    },
+    {
+      "version": 6,
+      "task_run_id": "9c2f31a8-e1f0-4b2e-8d7a-6c2f9e10a4b7",
+      "notebook_commit": "33c7a3ce003d6d0c8f9351cab96c4ee144d08c81",
+      "status_history": [
+        "RUNNING",
+        "COMPLETE"
+      ],
+      "source_validation": "PASS",
+      "nbformat_validation": "PASS",
+      "nbconvert": "PASS",
+      "started_at_utc": "2026-12-27T15:36:28.926717Z",
+      "finished_at_utc": "2026-12-27T15:36:28.927510Z",
+      "receipt": {
+        "path": "run_receipt.json",
+        "bytes": 1220,
+        "sha256": "70aea8d5cdd1fed25d0b4b43ccc0e5694fe5c9d6d8a99fb15db2f4fce3b08307"
+      },
+      "log": {
+        "path": "hippel-gemini-live-audiobook-lab.log",
+        "bytes": 4929,
+        "sha256": "200ef7b2db6b3a8330c50315e8321057d768e8fe7d13edf57e8e84153541bd2d"
+      },
+      "secret_lookup": {
+        "status": "blocked_secret_lookup_error",
+        "exception_type": "ConnectionError",
+        "exception_chain": [
+          {
+            "type": "ConnectionError"
+          },
+          {
+            "type": "HTTPError",
+            "http_status_code": 400,
+            "reason_type": "str"
+          }
+        ]
+      },
+      "provider_call_attempted": false,
+      "audio_generated": false
+    },
+    {
+      "version": 7,
+      "task_run_id": "a7193eaf-7e66-4537-85bf-4c3a9d8b63c2",
+      "notebook_commit": "a5b224115775bafa629a6c1de9b330ec89e33b83",
+      "status_history": [
+        "RUNNING",
+        "COMPLETE"
+      ],
+      "source_validation": "PASS",
+      "nbformat_validation": "PASS",
+      "nbconvert": "PASS",
+      "started_at_utc": "2026-12-27T15:40:11.166228Z",
+      "finished_at_utc": "2026-12-27T15:40:11.166998Z",
+      "receipt": {
+        "path": "run_receipt.json",
+        "bytes": 1350,
+        "sha256": "8e5df0c393671f6abea683d0adc60384f3a06268f0b2953c754f344bbe862555"
+      },
+      "log": {
+        "path": "hippel-gemini-live-audiobook-lab.log",
+        "bytes": 5051,
+        "sha256": "3728716d0558a0be9eefea2819ae0baf4902bc6b2b72a65d23101d025754fd77"
+      },
+      "secret_lookup": {
+        "status": "blocked_secret_lookup_error",
+        "exception_type": "ConnectionError",
+        "exception_chain": [
+          {
+            "type": "ConnectionError"
+          },
+          {
+            "type": "HTTPError",
+            "http_status_code": 400,
+            "reason_type": "str",
+            "response_body_bytes_read": 0,
+            "response_body_format": "non_json",
+            "response_class": "http_error_unclassified"
+          }
+        ]
+      },
+      "provider_call_attempted": false,
+      "audio_generated": false
+    }
+  ],
+  "reconciliation": {
+    "notebook_serialization_fix": "PASS; markdown cells no longer contain code-cell-only outputs/execution_count; Kaggle nbconvert succeeds",
+    "secret_api_root_cause": "The Kaggle notebook environment receives HTTP 400 from the User Secrets endpoint. Kaggle's current kaggle_web_client catches URLError before HTTPError, wrapping the HTTP status as ConnectionError. The underlying HTTPError is confirmed by the exception chain; v7's response body was empty, so the specific server-side 400 reason remains UNKNOWN.",
+    "not_proven": [
+      "It is not proven that AUDIOBOOKS_GEMINI_API_KEY does not exist.",
+      "It is not proven that the alias is attached to this notebook.",
+      "It is not a 429 rate-limit response.",
+      "It is not proven to be a general internet outage."
+    ],
+    "outputs_present": [
+      "run_receipt.json",
+      "hippel-gemini-live-audiobook-lab.log"
+    ],
+    "outputs_absent": [
+      "hippel_section_02_live_raw.wav",
+      "hippel_section_02_live.flac",
+      "hippel_section_02_live_transcript.txt"
+    ],
+    "provider_call_attempted": false,
+    "audio_generated": false,
+    "listening_review": "NOT_STARTED_NO_AUDIO"
+  },
+  "next_action": [
+    "In the Kaggle Notebook Editor for zigomaro/hippel-gemini-live-audiobook-lab, open Add-ons -> Secrets and confirm the AUDIOBOOKS_GEMINI_API_KEY secret is both present and attached/enabled for this exact notebook.",
+    "Kaggle CLI documents that creating/attaching User Secrets has no CLI support; do not keep pushing runs until this account-side setting/API failure is resolved.",
+    "After the user confirms the alias is attached or Kaggle Secrets service works again, launch exactly one new version; verify a successful receipt and actual WAV/FLAC/transcript, then perform listening review.",
+    "Do not paste key material into chat, notebook source, repository, environment files, or use another product's API key as fallback."
+  ],
+  "references": {
+    "kaggle_cli_secrets_documentation": "https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md",
+    "kaggle_web_client_source": "https://github.com/Kaggle/docker-python/blob/main/patches/kaggle_web_client.py"
+  }
+}
