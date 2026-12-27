@@ -111,19 +111,21 @@ A sample can be marked accepted only when all are true:
 The first run is an experiment, not publication approval.
 
 
-### Secure Live handoff preflight — 2026-12-27
+### Misrouted secure handoff preflight — 2026-12-27
 
-A second run validated the protected delivery path instead of relying on a manually configured Kaggle secret.
+A protected preflight completed, but it was run under the wrong Kaggle account and is not accepted as a Hippel project run.
 
-- DevCoveer job: `job_52d12cfe7b199af76c2b2422`, succeeded, exit code 0.
-- Secure task: `4933ca89-d2e0-41ab-9432-ce430b666583`.
-- Kaggle kernel: [`richss777/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2, `COMPLETE`.
-- The secure runner waited until both private, run-scoped datasets were `ready` (version 1), then pushed the notebook. A post-push metadata pull confirmed exact `dataset_sources` equality; no invalid-source warning was emitted.
-- The notebook decrypted the encrypted authority bundle in memory, installed private SDK 0.1.14, validated §2 as 422 words / 8 paragraphs, and connected to the expected Live authority with a matching ledger and Vault-wrapped key delivery.
-- Admission was correctly rejected: `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, zero enabled model-specific policy rows, zero distinct quota scopes. `provider_call_made=false`.
-- Both private datasets (`richss777/hippel-live-cipher-4933ca89d2` and `richss777/hippel-live-key-4933ca89d2`) were deleted after terminal status. Their absence was verified by a subsequent authenticated inventory query (`No datasets found`).
-- Preflight output: `hippel_live_preflight.json`, 402 bytes, SHA-256 `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`.
-- Kaggle log: 5,385 bytes, SHA-256 `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`.
-- Run receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
+- Actual account/kernel: `richss777/hippel-gemini-live-audiobook-lab`, version 2, `COMPLETE`.
+- Intended account/kernel: `zigomaro/hippel-gemini-live-audiobook-lab`.
+- Task ID: `4933ca89-d2e0-41ab-9432-ce430b666583`.
+- DevCoveer job: `job_52d12cfe7b199af76c2b2422`, succeeded.
+- The protected handoff technically worked: encrypted bundle loaded; private SDK 0.1.14 installed; pinned §2 text validated at 422 words / 8 paragraphs; exact dataset sources read back; both private datasets deleted and absence verified.
+- Authority preflight: connection true, ledger match true, Vault-wrapped key delivery true. Admission remained blocked: `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model policy rows 0, numeric policy ready false. No provider call and no audio.
+- Output SHA-256: preflight `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`; log `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`.
+- The receipt now marks this run `misrouted_out_of_scope_execution` and `accepted_as_target_project_run=false`.
 
-This is a successful secure-preflight/integration result, **not an audio result**. No Gemini request was made; no manifest, transcript, WAV, or FLAC exists. The remaining blocker is owner-authorized production admission in [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) and verified current numeric quotas for `gemini-live-1`. Never borrow another model's quotas or bypass the guarded SDK with a raw provider key.
+**Actual target account state:** `zigomaro/hippel-gemini-live-audiobook-lab` remains `COMPLETE` with `lastRunTime=2026-12-27T10:39:39.517000Z`. No later launch under `zigomaro` has been verified. Its `hippel-live` dataset inventory is empty.
+
+The cause was account routing: `events-bot*` project calls select `richss777`; `regional-knowledge-base` calls to the official `kaggle_cli` select `zigomaro`. The previous wrapper was executed through `events-bot-new` and explicitly required `KAGGLE_USERNAME=richss777`. Ordinary `run_tool` in the RKB project did not expose Kaggle credentials in process environment, so do not simply run the old wrapper there. A safe profile-correct execution path is still required.
+
+ No Gemini request was made; no manifest, transcript, WAV, or FLAC exists. The remaining blocker is owner-authorized production admission in [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) and verified current numeric quotas for `gemini-live-1`. Never borrow another model's quotas or bypass the guarded SDK with a raw provider key.
