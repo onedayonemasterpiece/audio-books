@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27  
+**Last updated:** 2026-12-27 (secure Kaggle delivery revision)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`
 
@@ -31,8 +31,16 @@ The translation project reports §§1–184 translated and D1 literary review co
 - [x] Identified the two concrete causes: raw GitHub fetch returned HTTP 404 for the private `idea-hub` repository; Kaggle Secret lookup reported `Gemini credential available: False`.
 - [x] Notebook v2 removes the private network fetch and embeds only the pinned 422-word pilot excerpt with provenance.
 - [x] Kaggle kernel version 2 was pushed and completed successfully as a preflight run.
-- [x] Preflight output read-back confirms `blocked_missing_kaggle_secret`; no audio was generated.
-- [ ] Gemini credential in Kaggle Secrets: still absent at version 2; owner action required.
+- [x] v2 preflight receipt read back: `blocked_missing_kaggle_secret`; no audio was generated.
+- [x] Replaced the manual Kaggle Secret path with the `events-bot` split Fernet dataset handoff.
+- [x] Notebook now decrypts only the central authority bundle in memory and removes local provider-key variables before importing the private SDK.
+- [x] Notebook uses the private `ai-resource-control` SDK via `run_guarded(consumer="audiobooks")`; its preflight requires authority ledger match, Vault-wrapped key delivery, registered consumer/model, and numeric model-specific policy rows.
+- [x] The secure runner creates two private datasets, attaches them to a temporary kernel metadata copy, and deletes/verifies them only after a confirmed terminal status. An unknown/nonterminal result deliberately retains the inputs.
+- [x] Notebook and runner static validation: six Python code cells compiled; no Python syntax errors; all 11 security wiring checks passed.
+- [x] Private SDK wheel build/import check passed: `ai-resource-control 0.1.14`, wheel SHA-256 `da0658c71e3107f679ab984406571afecdb4d15f6e2f3cf6bdef086f6d5b1ea5`.
+- [x] Draft [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) adds a separate `audiobooks` consumer and `gemini-live-1` model group, deliberately without enabling any model-specific quota policy. The migration is not merged or applied.
+- [ ] First secure Kaggle v3 handoff/preflight run: not yet executed.
+- [ ] Authorized production enrollment of the consumer/model and numeric model-specific Live quota policies: pending.
 - [ ] Audio generation: not yet verified.
 - [ ] Human listening / transcript audit: pending.
 - [ ] Conventional TTS comparison: pending.
@@ -56,12 +64,14 @@ The Kaggle connector's notebook-info/session calls were denied (`kernels.get` pe
 
 ## Credentials and environment
 
-- Never place API keys in notebook source, Git, notebook outputs, logs, task arguments, or Kaggle metadata.
-- The notebook reads `GEMINI_API_KEY` from Kaggle Secrets (or a Kaggle environment variable with the same name).
-- A local DevCoveer or runcoveer `.env` is not automatically visible inside Kaggle.
-- The notebook's safe secret check returned false in kernel v1. This only proves the secret was not available to that Kaggle run; it does not prove that the local `.env` lacks the key.
-- Safe host configuration-presence probes did not expose a registered Gemini key binding for the inspected projects. The protected `.env` files were not read or exposed.
-- Add a Kaggle Secret named `GEMINI_API_KEY` through Kaggle's secure secret UI before expecting audio generation. Do not paste the key into ChatGPT or notebook source.
+- The Google provider keys remain canonical in Supabase Vault; no `GOOGLE_API_KEY*` provider key is copied to Kaggle.
+- The trusted production container `runcoveer-production/deployment-events-1` has the dedicated `GOOGLE_AI_LIMITER_SUPABASE_URL` and `GOOGLE_AI_LIMITER_SUPABASE_SERVICE_KEY` bindings. The same container also has all six `GOOGLE_API_KEY*` aliases, but the secure Hippel launcher does not read or transfer those provider key values.
+- The launcher reads the central authority URL, service credential, and current ledger ID remotely. It encrypts this small payload with Fernet in memory and returns only ciphertext plus an independent Fernet key over the SSH channel.
+- Kaggle receives two private, run-specific datasets: cipher dataset with `secrets.enc` and the checksum-pinned private SDK wheel; key dataset with only `fernet.key`. The two datasets are attached only in a temporary copy of `kernel-metadata.json`, never committed to Git.
+- The notebook decrypts the payload in memory. It does not read a Kaggle Secret, does not have a local Google provider key, and calls the provider only with the lease-bound key returned by `ai-resource-control` wrapped-key delivery.
+- The local Kaggle CLI identity is `zigomaro`; the Runcoveer container itself has no Kaggle API credential. Therefore DevCoveer performs Kaggle dataset create/push/status/output/delete using the local `zigomaro` profile, while production supplies only encrypted secret material.
+- The launcher deletes both datasets and verifies their disappearance from the authenticated Kaggle inventory after a confirmed terminal kernel status. When push/status is unknown or the kernel is still running, it deliberately retains the datasets.
+- Never put raw provider keys, authority service credentials, plaintext bundles, Fernet keys, or ciphertext into source code, ordinary logs, Git, notebook outputs, or the long-lived metadata template.
 
 ## Current Live API design
 
@@ -77,16 +87,16 @@ Gemini Live is not unlimited. Free use has quotas/rate limits; paid use is token
 
 ## Next actions for the next window
 
-1. Read this file, `EXPERIMENT_PLAN.md`, `QUALITY_CRITERIA.md`, and the notebook before changing the workflow.
-2. Add the Kaggle Secret `GEMINI_API_KEY` via Kaggle's secure settings; do not copy it into chat or Git.
-3. Push notebook v3 using the metadata file in `books/hippel/notebooks` and the Kaggle CLI:
-   `kaggle kernels push -p books/hippel/notebooks`.
-4. Read the Kaggle status and logs. Confirm the secret check prints true and the Live API produces audio.
-5. Retrieve the WAV/FLAC, transcript, manifest and checksums from Kaggle output.
-6. Listen to the whole file. Fill the scoring rubric with timestamps and concrete examples.
-7. Compare a neutral take and a more vivid storyteller take with all other variables held constant.
-8. Only then choose a current conventional TTS comparator and test the same approved script.
-9. Update this document with exact run IDs, kernel versions, timestamps, output paths, checksums, and unresolved issues. Never write COMPLETE without read-back evidence.
+1. Read this file, `EXPERIMENT_PLAN.md`, `QUALITY_CRITERIA.md`, the notebook, and `tools/secure_kaggle_runner.py`.
+2. Run the secure launcher from trusted DevCoveer using the local `zigomaro` Kaggle CLI. Do not manually attach datasets or use Kaggle Secrets.
+3. Verify both private dataset refs, the task marker, the Kaggle kernel version/status, the downloaded `hippel_live_preflight.json`, and both dataset deletion read-backs.
+4. The current production authority was read-only checked: `audiobooks` is not yet a registered consumer; `gemini-live-1` is not yet a registered model; there are no enabled `gemini-live-1` numeric policies. The notebook must block before Google until these are deployed.
+5. Review and merge PR #37 only through the usual repository review. It adds the consumer/model but deliberately does not enable policy. Apply the migration through the authorized database-owner deployment path; do not execute SQL from the notebook or by side effect of the launcher.
+6. Obtain current owner-approved Live quota evidence for `gemini-live-1` and enable model-specific numeric policy rows per eligible project. Do not copy the existing Gemini 3.8 Live policy values.
+7. Rerun the same secure launcher. Only after the preflight confirms all required authority rows and policies can the guarded provider call execute.
+8. Retrieve the WAV/FLAC, transcript, manifest and checksums from Kaggle output. Listen to the whole file and complete the scoring rubric with timestamps and concrete examples.
+9. Compare a neutral take and a more vivid storyteller take with all other variables held constant; only then choose a current conventional TTS comparator.
+10. Update this document with exact task IDs, kernel versions, output checksums and verified dataset cleanup receipts. Never mark audio COMPLETE without a WAV/FLAC receipt and human listening review.
 
 ## Source and model references
 
