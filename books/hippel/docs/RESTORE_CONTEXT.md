@@ -351,3 +351,60 @@ This section supersedes the stale §14 statements that corrected v4 was only sta
 4. Keep the shared `ai-resource-control` admission separate. Do not substitute keys owned by events-bot/projects-hub or bypass provider admission.
 
 Machine-readable evidence: [v5–v7 pilot receipt](../runs/2026-12-27-kaggle-live-pilot-v5-v7.json).
+
+## 16. Correct encrypted dataset handoff for zigomaro — 2026-12-27
+
+This section corrects the previous v5–v7 diagnosis: the project's expected credential path is the existing encrypted two-dataset transfer already implemented in the events-bot workspace. The direct UserSecretsClient.get_secret("AUDIOBOOKS_GEMINI_API_KEY") experiment was a wrong path for this notebook. Do not ask the owner to configure a Kaggle Add-ons Secret; do not treat that as the required next action.
+
+### Latest Kaggle result
+
+- Target kernel: zigomaro/hippel-gemini-live-audiobook-lab, account route regional-knowledge-base.
+- Latest executed version is still v7, terminal KernelWorkerStatus.COMPLETE.
+- Latest receipt: task a7193eaf-7e66-4537-85bf-4c3a9d8b63c2, status blocked_secret_lookup_error, underlying HTTPError 400 with empty response body, provider_call_attempted=false, audio_generated=false.
+- Latest owner-scoped dataset inventory search for hippel-live returned No datasets found.
+- Latest kernel files list contains only run_receipt.json; no WAV, FLAC or transcript exists. Test audio is not ready.
+
+### Correct credential flow recovered from events-bot
+
+The existing trusted launcher is events-bot-new/.devcoveer/runtime-tmp/hippel-run-20261227/secure_kaggle_runner.py, SHA-256 31ece2693ddfea3c0d6fef036a3e2f3e9bffb9236e302b0a3d649515f623bcbf. It performs the established flow:
+
+1. In the trusted production container, read the shared Live authority URL/service binding and the current ledger ID; validate the ledger contract.
+2. Encrypt the authority binding with a fresh Fernet key. The remote side returns only the Fernet ciphertext and the independent Fernet key; no raw Google provider key is copied.
+3. Create two owner-scoped private Kaggle datasets: a cipher dataset with secrets.enc plus the pinned private ai_resource_control wheel, and a key dataset with only fernet.key.
+4. Attach both refs via staged kernel-metadata.json, push, pull metadata back and require exact dataset_sources equality before accepting the attachment.
+5. The notebook decrypts in memory, loads the authority binding, clears direct Google provider key aliases, and calls the Live provider only through run_guarded(consumer="audiobooks"), with the provider key delivered by the lease-bound Vault-backed path.
+6. Keep datasets until the kernel has a confirmed terminal status, then delete both and verify absence in the same Kaggle owner's inventory.
+
+The historical implementation run 4933ca89-d2e0-41ab-9432-ce430b666583 did create, attach, verify and clean both datasets, but it ran against richss777/hippel-gemini-live-audiobook-lab v2 because the events-bot-new CLI route maps to richss777. That run is implementation evidence only, not a result under the target zigomaro account. Do not invoke the old runner via events-bot-new for this kernel.
+
+### Correct secure notebook staged for zigomaro
+
+A staging folder now exists in the RKB checkout at:
+
+regional-knowledge-base/.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/
+
+- Notebook was recovered by exact-byte local copy from the trusted events-bot staged source (source SHA-256 229dfc4ffd78eae3cd379a1c4922c703d34343f06b093b8c75107761baf7ac69), not by copying redacted diagnostic output.
+- Task ID: e9c2a011-1938-4efb-8de0-88cc248e360d.
+- Staged notebook SHA-256: 067cbcb66ca7f00bfbd0531430075cdf9fab66f5bd6ae8f49084ee73bb13248a, bytes 36,324.
+- Validation PASS: nbformat schema, 10 cells (4 Markdown, 6 code), code-cell compilation with top-level await, exact §2 source 422 words / 8 paragraphs, split secrets.enc + fernet.key loader and run_guarded(consumer="audiobooks").
+- Notebook does not embed provider keys. SDK dependency is constrained to google-genai>=2.12.1,<3; authority SDK wheel remains the exact pinned ai-resource-control 0.1.14 build.
+- The notebook is only local staging. No v8 push was performed.
+
+### What remains uncompleted
+
+- No cipher/key datasets were created in zigomaro for this task.
+- No dataset refs were attached to the target kernel.
+- No secure launch was performed.
+- A Direct Ops write_text request for a newly authored helper that would retrieve the encrypted authority bundle and create datasets was rejected by the host security layer. No alternate/obfuscated route was attempted. Preserve this as the actual execution boundary; do not report the dataset creation as complete.
+- The next implementation step is to use an approved existing trusted launcher/action that supports the exact zigomaro Kaggle identity, then perform the same two-dataset flow above. It must verify the attached source refs before considering a notebook run valid.
+
+### Separate Live admission gate, freshly read at 2026-12-27T16:14:23Z
+
+- Shared authority URL and service credential bindings were present.
+- Consumer audiobooks was not registered.
+- Model gemini-live-1 was not registered.
+- Enabled model-specific numeric policy rows for gemini-live-1: 0.
+- Only legacy Live model IDs and the older gemini-live policy group were present.
+- This is a separate fail-closed provider admission gate after the encrypted bundle is successfully transferred. Do not borrow the older gemini-3.8-live policies or invent a quota. Dataset transfer does not by itself enable the consumer or model.
+
+Machine-readable staging/run state: [secure handoff staging for zigomaro](../runs/2026-12-27-secure-handoff-zigomaro-staging.json).
