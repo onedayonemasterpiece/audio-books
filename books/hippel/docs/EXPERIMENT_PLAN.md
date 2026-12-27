@@ -1,7 +1,7 @@
 # Hippel audiobook laboratory — experiment plan
 
-**Status:** implementation scaffold created; provider run and audible quality acceptance are still pending.  
-**Branch:** book/hippel  
+**Status:** notebook v2 prepared after the first Kaggle run exposed the private-source fetch issue; Live audio and human listening acceptance remain pending.  
+**Branch:** \`book/hippel\`  
 **Date:** 2026-12-27
 
 ## 1. Product question
@@ -15,22 +15,27 @@ The experiment succeeds only if a listener wants to continue listening and the s
 - Work: Theodor Gottlieb von Hippel, *Kreuz- und Querzüge des Ritters A bis Z*.
 - Russian working title: «Крест-накрест и вкривь-вкось. Похождения рыцаря от А до Я».
 - Canonical translation repository: [onedayonemasterpiece/idea-hub](https://github.com/onedayonemasterpiece/idea-hub).
-- Path: work/hippel-kreuz-und-querzuege-ru/parts/001.md.
-- Source commit: dfd7a398b7518034274cb3a370b4afd9bf9a2c4f.
-- Git blob for the source part: ef7a70a9d4feec705f984fcb3ec89f888de2ed55.
+- Path: \`work/hippel-kreuz-und-querzuege-ru/parts/001.md\`.
+- Source commit: \`dfd7a398b7518034274cb3a370b4afd9bf9a2c4f\`.
+- Git blob for the source part: \`ef7a70a9d4feec705f984fcb3ec89f888de2ed55\`.
 - Selected unit: § 2, «Семья».
-- Length: 422 words, extracted from the pinned part at notebook runtime; the notebook does not vendor the translation.
+- Length: 422 whitespace-delimited words.
+- The notebook embeds only this short passage verbatim with commit/blob provenance. It does not contain the full translation or any scans. The full canonical text remains in the private \`idea-hub\` repository.
 
 The translation project reports all 184 sections translated and the D1 literary pass complete. The print-scan D2 review is still in progress (through §134 at the pinned source snapshot), with explicitly documented unresolved gaps. The sample is suitable for a pilot, but is not a claim of final publication readiness.
 
+### Why the text is embedded
+
+Kaggle's unauthenticated request to \`raw.githubusercontent.com\` returned HTTP 404 because \`idea-hub\` is private. The first Kaggle run failed at source retrieval before reaching Gemini. To avoid a private repository token in the notebook, v2 embeds only the approved 422-word §2 excerpt and records its source commit and blob SHA. Do not expand this to other sections or copy the complete translation.
+
 ## 3. Main hypothesis: Live as a text-to-voice renderer
 
-Use the stable gemini-live-1 model through the Live API:
+Use the stable \`gemini-live-1\` model through the Live API:
 
 1. Send the reviewed Russian passage as a text turn.
 2. Request audio output and one selected voice.
 3. Give the model a narrator brief through the session system instruction.
-4. Save the raw 24 kHz, 16-bit PCM response as WAV.
+4. Save the raw 24 kHz, 16-bit PCM response as WAV; create a lossless FLAC when ffmpeg is available.
 5. Keep the output transcription as a diagnostic trace, not as the authoritative source text.
 6. Listen to the result and record linguistic, dramatic, and acoustic observations.
 
@@ -46,7 +51,7 @@ Warm, clear, confident narrator; moderate pace; precise articulation; subtle iro
 
 The same exact text and voice, but with a stronger sense of scene, slightly wider dynamic range, clearer rhetorical turns, and a more engaging cadence. Keep the irony dry and intelligent; do not turn it into caricature.
 
-The first notebook run provides the technical baseline with the B-style narrator brief. After listening, run A on the same passage and compare. Then compare a small number of alternative voices selected from the current voice catalogue. Do not change text, voice, and acting style simultaneously in a comparison that is meant to isolate one variable.
+The first successful audio take should provide the technical baseline with the B-style narrator brief. After listening, run A on the same passage and compare. Then compare a small number of alternative voices selected from the current voice catalogue. Do not change text, voice, and acting style simultaneously in a comparison that is meant to isolate one variable.
 
 ## 5. Text-before-audio workflow
 
@@ -91,6 +96,6 @@ A sample can be marked accepted only when all are true:
 - Proper names, compounds, endings, and punctuation are intelligible and natural in Russian.
 - The narrator sounds engaging without exaggerated acting.
 - No audible clipping, dropouts, harsh transitions, or unexplained silence occurs.
-- The listening rubric is completed and the raw WAV, mastered WAV, transcript, and manifest are saved.
+- The listening rubric is completed and the raw WAV, optional FLAC, mastered audio, transcript, and manifest are saved.
 
 The first run is an experiment, not publication approval.
