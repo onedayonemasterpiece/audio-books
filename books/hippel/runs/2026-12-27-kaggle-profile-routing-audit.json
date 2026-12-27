@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "audit_kind": "kaggle_profile_routing_reconciliation",
+  "audit_date": "2026-12-27",
+  "target": {
+    "project": "Hippel audiobook lab",
+    "repository": "onedayonemasterpiece/audio-books",
+    "branch": "book/hippel",
+    "intended_kaggle_profile": "zigomaro",
+    "kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "status": "KernelWorkerStatus.COMPLETE",
+    "last_run_time": "2026-12-27T10:39:39.517000Z",
+    "owned_kernel_search": "exactly_one_kernel_found",
+    "temporary_dataset_search": "No datasets found",
+    "later_run_verified": false
+  },
+  "misrouted_execution": {
+    "classification": "misrouted_out_of_scope_execution",
+    "profile": "richss777",
+    "kernel_ref": "richss777/hippel-gemini-live-audiobook-lab",
+    "kernel_version": 2,
+    "last_run_time": "2026-12-27T13:07:52.083000Z",
+    "status": "KernelWorkerStatus.COMPLETE",
+    "devcoveer_job_id": "job_52d12cfe7b199af76c2b2422",
+    "task_run_id": "4933ca89-d2e0-41ab-9432-ce430b666583",
+    "audio_generated": false,
+    "provider_call_attempted": false,
+    "temporary_dataset_cleanup_verified": true,
+    "accepted_as_hippel_project_run": false
+  },
+  "route_findings": {
+    "events_bot_project_route": "richss777",
+    "non_events_bot_route_example": {
+      "project": "regional-knowledge-base",
+      "profile": "zigomaro"
+    },
+    "correct_account_kernel_cli_readback": true,
+    "ordinary_python_run_tool_process_env": {
+      "kaggle_username_present": false,
+      "kaggle_key_present": false,
+      "raw_cli_exit_code": 1
+    },
+    "previous_wrapper_account_requirement": "KAGGLE_USERNAME=richss777",
+    "correct_profile_secure_launcher_verified": false
+  },
+  "conclusion": "No new Hippel execution under the intended zigomaro account has been verified after 2026-12-27T10:39:39.517000Z. The later secure preflight ran under richss777 and is explicitly out of scope. A secure profile-correct launcher is required before the next valid launch.",
+  "next_steps": [
+    "Use the official DevCoveer kaggle_cli route that resolves to zigomaro for all Kaggle operations.",
+    "Replace the old wrapper's hardcoded richss777 account assumption with an approved profile-aware secure execution path; do not copy credentials into files or scripts.",
+    "Require dataset readiness and exact post-push dataset_sources readback.",
+    "Run the target kernel to terminal, download output, and delete/verify private datasets only after terminal status.",
+    "Keep Live provider calls blocked until the audiobook consumer, gemini-live-1 model and model-specific numeric quota policies are enabled in production."
+  ]
+}
