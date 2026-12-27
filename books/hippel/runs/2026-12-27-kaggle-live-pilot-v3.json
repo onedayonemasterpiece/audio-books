@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-27T16:25:34+02:00",
+  "status": "queued_not_terminal",
+  "task_run_id": "5a6b7c8d-9012-4e3f-a456-7890abcdef12",
+  "kaggle": {
+    "profile": "zigomaro",
+    "project_route": "regional-knowledge-base",
+    "kernel_ref": "zigomaro/hippel-gemini-live-audiobook-lab",
+    "kernel_version": 3,
+    "push_result": "success",
+    "current_status": "KernelWorkerStatus.QUEUED",
+    "source_readback_sha256": "98478537809a3cec11452a3aacf20e21e373fd54fa50799d9ea7bc014be120b0",
+    "source_readback_bytes": 19282,
+    "private": true
+  },
+  "source": {
+    "repo": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob_sha": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section": "§ 2. Семья",
+    "word_count": 422,
+    "paragraphs": 8,
+    "local_validation": "PASS"
+  },
+  "generation": {
+    "model": "gemini-live-1",
+    "voice": "Aoede",
+    "modality": "text-in/audio-out",
+    "api_version": "v1beta",
+    "max_provider_sessions": 1,
+    "automatic_retries": false,
+    "secret_alias": "AUDIOBOOKS_GEMINI_API_KEY",
+    "secret_available": "UNKNOWN_until_notebook_executes",
+    "provider_call_attempted": "UNKNOWN_until_notebook_executes",
+    "audio_generated": false,
+    "expected_outputs": [
+      "run_receipt.json",
+      "hippel_section_02_live_raw.wav",
+      "hippel_section_02_live.flac",
+      "hippel_section_02_live_transcript.txt"
+    ]
+  },
+  "limitations": [
+    "No terminal Kaggle execution result has been observed; current provider status is QUEUED.",
+    "This notebook version only checks the dedicated audiobook secret alias. It does not read or fall back to keys assigned to other products.",
+    "The direct pilot path is one-shot and is not a replacement for the pending shared ai-resource-control audiobook consumer/policy rollout.",
+    "Listening review remains required even if audio is generated."
+  ]
+}
