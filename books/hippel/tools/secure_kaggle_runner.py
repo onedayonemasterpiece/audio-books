@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -161,6 +162,8 @@ def dataset_absent(kaggle: str, owner: str, slug: str) -> bool:
 
 def delete_dataset(kaggle: str, dataset_ref: str) -> bool:
     owner, slug = dataset_ref.split("/", 1)
+    if dataset_absent(kaggle, owner, slug):
+        return True
     result = run([kaggle, "datasets", "delete", "--yes", dataset_ref], timeout=180)
     if result.returncode != 0:
         return False
@@ -196,6 +199,23 @@ def main() -> int:
         raise RuntimeError("kaggle_cli_missing")
     if not (sdk_source / "pyproject.toml").is_file() or not (sdk_source / "src" / "ai_resource_control").is_dir():
         raise RuntimeError("private_ai_resource_control_source_missing")
+    sdk_head = require_ok(
+        run(["git", "-C", str(sdk_source), "rev-parse", "HEAD"]),
+        "private_sdk_git_head_unavailable",
+    )
+    if sdk_head != "f31738077dc4ad3f1e141a9eb252f84bce7d5379":
+        raise RuntimeError("private_sdk_source_head_mismatch")
+    expected_sdk_files = {
+        "pyproject.toml": "e74c9629b694242e3f8203f651af314e96684ca890b9f7a4f8d0824747fa461a",
+        "src/ai_resource_control/__init__.py": "aeea0d560952fb3bf1682148496959fb4b835c45e83da57a52fe80c51704f8d7",
+        "src/ai_resource_control/client.py": "7bb64af520ffe10593a44dc2deb4c2f16941611398057eecc67c6960f0c608b8",
+        "src/ai_resource_control/live.py": "2120e5dac57fb382377023f7fc31909cdae1d0e71b5baf629fbec22c34165e80",
+    }
+    for relative, expected_sha in expected_sdk_files.items():
+        import hashlib
+        actual_sha = hashlib.sha256((sdk_source / relative).read_bytes()).hexdigest()
+        if actual_sha != expected_sha:
+            raise RuntimeError("private_sdk_source_file_mismatch")
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     kernel_id = str(meta.get("id") or "")
@@ -383,6 +403,11 @@ def main() -> int:
             "format": "fernet_encrypted_split_datasets",
             "contains_raw_google_provider_keys": False,
             "contains_central_authority_service_credential": True,
+        },
+        "private_sdk": {
+            "source_head": sdk_head,
+            "version": "0.1.14",
+            "wheel_sha256": hashlib.sha256(wheel_bytes).hexdigest() if "wheel_bytes" in locals() else None,
         },
         "provider_call_authorized_by_notebook_preflight": False,
         "output_directory": str(output_dir) if output_dir else None,
