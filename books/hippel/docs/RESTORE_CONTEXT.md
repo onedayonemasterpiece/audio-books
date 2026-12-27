@@ -53,22 +53,29 @@ The metadata template intentionally contains an empty `dataset_sources`. The two
 - It verified the pinned §2 text as 422 words / 8 paragraphs.
 - Its only output was the old `blocked_missing_kaggle_secret` preflight JSON and log; no provider call or audio was produced. This is historical and was superseded by the secure handoff below.
 
-### Latest secure run (richss777, invoked through the events-bot DevCoveer project route)
+### Latest activity — account-routing audit (2026-12-27)
 
-- DevCoveer durable job: `job_52d12cfe7b199af76c2b2422`, status `succeeded`, exit code 0, duration 403,455 ms.
-- Secure runner task: `4933ca89-d2e0-41ab-9432-ce430b666583`.
-- Kernel: [`richss777/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2, terminal `KernelWorkerStatus.COMPLETE`.
-- The new runner waited for both private datasets to report `status=ready`, version 1, before pushing.
-- Kaggle metadata was pulled back after push. The exact two expected `dataset_sources` matched the server read-back; `dataset_sources_verified=true`, and the CLI emitted no `invalidDatasetSources` warning.
-- Notebook successfully mounted and decrypted the split encrypted authority bundle, installed the private `ai-resource-control` SDK 0.1.14, and validated the pinned excerpt (422 words / 8 paragraphs).
-- Authority preflight: connection true, ledger match true, Vault-wrapped key delivery ready true.
-- Live admission is still blocked: `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model-specific policy rows 0, numeric policy ready false, distinct policy scopes 0. Therefore `provider_call_made=false`; the Google provider was not contacted.
-- Run output: `hippel_live_preflight.json` (402 bytes, SHA-256 `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`) and log (5,385 bytes, SHA-256 `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`).
-- No WAV, FLAC, transcript, or audio manifest exists. `audio_generated=false`.
-- Temporary private datasets `richss777/hippel-live-cipher-4933ca89d2` and `richss777/hippel-live-key-4933ca89d2` were each deleted successfully after terminal status. A subsequent authenticated inventory query returned `No datasets found`.
-- Complete redacted receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
+**Target account for this project: `zigomaro`.** The latest valid run visible in that account remains:
 
-**Conclusion:** encrypted secret handoff, dataset attachment, notebook execution, metadata verification, and post-run cleanup are now demonstrated end-to-end. The remaining blocker is production Live admission (consumer + model + model-specific numeric quota policies), not Kaggle authentication or secret delivery. Do not equate this successful preflight with generated audio.
+- Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab).
+- Status read-back: `KernelWorkerStatus.COMPLETE`.
+- Kaggle `lastRunTime`: `2026-12-27T10:39:39.517000Z`.
+- `kernels list --mine --search hippel` returns only that notebook.
+- `datasets list --mine --search hippel-live` returns `No datasets found`.
+- No subsequent launch under `zigomaro` is evidenced.
+
+A later secure preflight did execute, but **under the wrong account**:
+
+- Actual kernel: [`richss777/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2, `COMPLETE`.
+- Task ID: `4933ca89-d2e0-41ab-9432-ce430b666583`.
+- DevCoveer job: `job_52d12cfe7b199af76c2b2422`, succeeded.
+- It proved encrypted delivery, notebook preflight and cleanup technically, but it does **not** count as a run of this project because it used `richss777`, not `zigomaro`.
+- Its two private datasets were deleted and inventory verified empty.
+- The receipt was amended to mark `classification=misrouted_out_of_scope_execution` and `accepted_as_target_project_run=false`.
+
+Do not conflate the two identities. DevCoveer routes `events-bot*` project calls to `richss777`; `regional-knowledge-base` routes `kaggle_cli` calls to `zigomaro`. The previous `run_secure.py` wrapper explicitly required `KAGGLE_USERNAME=richss777`, which explains the misroute. An ordinary Python `run_tool` in the `regional-knowledge-base` project had no Kaggle username/key in its process environment and could not invoke the local CLI directly. The direct `kaggle_cli(project="regional-knowledge-base", ...)` action did authenticate as `zigomaro`.
+
+**Current truth:** no new Hippel execution under `zigomaro` has been made since 10:39:39 UTC. The existing run receipt for the rich profile is only technical evidence and is out of scope for project execution. A profile-correct secure launcher is still required; do not make a plaintext-secret workaround or push a notebook without its protected authority bundle.
 
 ## 5. Current secure runner behavior
 
@@ -209,31 +216,50 @@ Do not bypass this with legacy `gemini-3.8-live` quotas or a raw provider key. T
 - Full machine-readable evidence: [`2026-12-27-devcoveer-live-audit.json`](../runs/2026-12-27-devcoveer-live-audit.json).
 - Next action: fix exception-path receipts in the current runner source; do not reuse the stale runtime copy; wait for authorized production admission deployment and model-specific quotas; then launch one secure Kaggle run, verify terminal status and deletion of both temporary datasets, and listen to the complete generated audio before accepting it.
 
-## 13. Latest secure-run reconciliation — 2026-12-27
+## 13. Kaggle account-routing incident — 2026-12-27
 
-This section supersedes earlier uncertainty about the secure-runner launch, dataset-source attachment, local Kaggle authentication, and dataset cleanup.
+This section corrects the prior window's mistaken claim that the secure preflight constituted a Hippel project run.
 
-### Exact evidence
+### Authoritative account read-back
 
-- Durable DevCoveer job: `job_52d12cfe7b199af76c2b2422`, `succeeded`, exit code 0, run time 403,455 ms.
+- Intended account: `zigomaro`.
+- Intended kernel: `zigomaro/hippel-gemini-live-audiobook-lab`.
+- Official DevCoveer CLI route: `project="regional-knowledge-base"`, which returns profile `zigomaro`.
+- Latest exact `lastRunTime`: `2026-12-27T10:39:39.517000Z`.
+- Current status: `KernelWorkerStatus.COMPLETE`.
+- `kernels list --mine --search hippel`: exactly the intended kernel.
+- `datasets list --mine --search hippel-live`: `No datasets found`.
+- Therefore there is no evidence of any later launch under the target account.
+
+### Misrouted execution
+
+- The secure run previously described as the latest was sent through `project="events-bot-new"`, which resolves to Kaggle profile `richss777`.
+- Wrong-account kernel: `richss777/hippel-gemini-live-audiobook-lab`, version 2, terminal `COMPLETE`.
 - Task run ID: `4933ca89-d2e0-41ab-9432-ce430b666583`.
-- Target kernel: `richss777/hippel-gemini-live-audiobook-lab`, version 2, `COMPLETE`.
-- Runner commit/blob: `111245615f24628133db5227eb43ab65f017673a` / `250fd75cb97bde95826290963578ae46d216ccd5`.
-- The two datasets both reached `ready`, version 1. Post-push kernel metadata read-back exactly matched both expected refs; no invalid-dataset warning was emitted.
-- Notebook evidence: encrypted authority bundle loaded; no local Google provider key; private resource-control SDK 0.1.14 installed; §2 is 422 words / 8 paragraphs; authority connected; ledger matched; wrapped-key delivery ready.
-- Preflight blocked only at model admission: consumer absent/disabled, `gemini-live-1` absent, zero enabled numeric policy rows and zero distinct policy scopes. `provider_call_made=false`.
-- The notebook did not make any Google provider call. No audio manifest, WAV, FLAC, or transcript was produced.
-- Both private datasets were deleted after `COMPLETE`; cleanup booleans are true and the following authenticated inventory query returned `No datasets found`.
+- DevCoveer job: `job_52d12cfe7b199af76c2b2422`.
+- This run did complete an encrypted authority-bundle preflight. It confirmed the notebook can decrypt the bundle, install private SDK 0.1.14, and fail closed at Live admission. It did not generate audio.
+- Its temporary datasets were cleaned, and the wrong profile's inventory returned `No datasets found`.
+- It is marked `misrouted_out_of_scope_execution` in the amended [run receipt](../runs/2026-12-27-kaggle-secure-preflight.json). It must not be reported as progress in the user's `zigomaro` Kaggle account.
 
-### Durable receipt and output checksums
+### Why the mistake happened
 
-- Git-tracked receipt: [`runs/2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
-- Preflight JSON SHA-256: `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`.
-- Kaggle log SHA-256: `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`.
-- Private SDK wheel SHA-256: `cf6661048f2d378dac60310316ba0de60d5d6281d0221aa4c0da99aa64ba6c33`.
+- DevCoveer automatically routes `events-bot*` projects to `richss777`; all other projects route to `zigomaro` for `kaggle_cli`.
+- The local `run_secure.py` wrapper staged for the prior run loaded `/home/dev/.env` and explicitly required `KAGGLE_USERNAME=richss777`.
+- A direct Python process run from `regional-knowledge-base` had no `KAGGLE_USERNAME` or `KAGGLE_KEY` in its process environment, so invoking the raw local `kaggle` executable from that process failed.
+- The supported `kaggle_cli(project="regional-knowledge-base", argv=[...])` route independently authenticated as `zigomaro`. The profile routing is in the host action, not ordinary process environment.
+- A secure/profile-correct path to run the existing encrypting launcher through that supported route has not yet been implemented or verified. Do not copy raw Kaggle credentials or Google provider keys into scripts, env files, notebook code or chat. Do not re-use `events-bot-new` for Hippel.
 
-### Next executable step
+### Next step
 
-The Kaggle/secret-transfer path is no longer the blocker. The next step is to complete the owner-authorized production admission in `ai-resource-control`: deploy the `audiobooks` consumer and `gemini-live-1` model registration, and enroll only current model-specific numeric policies based on verified quota evidence. PR #37 is still open/draft and has no enabled policy rows. Do not bypass this with an existing consumer, raw Google API key, or an older model's policy. Once admission is live, run one more guarded sample, verify a real WAV/FLAC and manifest, and listen to all of it before scoring.
+1. Keep the target kernel and source metadata on `zigomaro`.
+2. Build or use an approved launcher execution path that invokes the trusted secure handoff and all Kaggle operations with the `zigomaro` profile; do not use the richss777 wrapper.
+3. Before pushing, require the two run-scoped private datasets to report `ready` and verify their exact refs in a post-push metadata pull.
+4. Poll the target `zigomaro` kernel to terminal, download output, and delete/verify both temporary datasets only after terminal status.
+5. The production Live authority still has `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, and zero enabled numeric model-specific policy rows. The next valid run must remain fail-closed until authorized admission is deployed. No audio can be generated before that admission is enabled.
 
-The separate no-secret dataset-binding probe was diagnostic only. Its first version used a deliberately narrow one-level glob and reported zero matching files; it was not used as acceptance evidence. The test kernel was deleted, its dataset `richss777/hippel-ds-bind-check-1227` was deleted, and the authenticated inventory returned `No datasets found`. Acceptance of the secure mount is instead based on the actual Hippel notebook log: it successfully found/decrypted the encrypted authority bundle and installed the private wheel from the attached run-scoped datasets.
+### Related evidence
+
+- Correct-account `lastRunTime`: `2026-12-27T10:39:39.517000Z`.
+- Wrong-account run receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
+- Runner source: [`secure_kaggle_runner.py`](../tools/secure_kaggle_runner.py), blob `250fd75cb97bde95826290963578ae46d216ccd5`.
+- Live admission request: [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37), still OPEN/DRAFT on this review.
