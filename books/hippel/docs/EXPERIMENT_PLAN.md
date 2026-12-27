@@ -1,7 +1,7 @@
 # Hippel audiobook laboratory — experiment plan
 
-**Status:** notebook v2 prepared after the first Kaggle run exposed the private-source fetch issue; Live audio and human listening acceptance remain pending.  
-**Branch:** \`book/hippel\`  
+**Status:** Kaggle kernel v2 completed its preflight. The private-source fetch issue is fixed; audio generation is blocked until the `GEMINI_API_KEY` Kaggle Secret is configured.  
+**Branch:** `book/hippel`  
 **Date:** 2026-12-27
 
 ## 1. Product question
@@ -15,22 +15,32 @@ The experiment succeeds only if a listener wants to continue listening and the s
 - Work: Theodor Gottlieb von Hippel, *Kreuz- und Querzüge des Ritters A bis Z*.
 - Russian working title: «Крест-накрест и вкривь-вкось. Похождения рыцаря от А до Я».
 - Canonical translation repository: [onedayonemasterpiece/idea-hub](https://github.com/onedayonemasterpiece/idea-hub).
-- Path: \`work/hippel-kreuz-und-querzuege-ru/parts/001.md\`.
-- Source commit: \`dfd7a398b7518034274cb3a370b4afd9bf9a2c4f\`.
-- Git blob for the source part: \`ef7a70a9d4feec705f984fcb3ec89f888de2ed55\`.
+- Path: `work/hippel-kreuz-und-querzuege-ru/parts/001.md`.
+- Source commit: `dfd7a398b7518034274cb3a370b4afd9bf9a2c4f`.
+- Git blob for the source part: `ef7a70a9d4feec705f984fcb3ec89f888de2ed55`.
 - Selected unit: § 2, «Семья».
 - Length: 422 whitespace-delimited words.
-- The notebook embeds only this short passage verbatim with commit/blob provenance. It does not contain the full translation or any scans. The full canonical text remains in the private \`idea-hub\` repository.
+- The notebook embeds only this short passage verbatim with commit/blob provenance. It does not contain the full translation or any scans. The full canonical text remains in the private `idea-hub` repository.
 
 The translation project reports all 184 sections translated and the D1 literary pass complete. The print-scan D2 review is still in progress (through §134 at the pinned source snapshot), with explicitly documented unresolved gaps. The sample is suitable for a pilot, but is not a claim of final publication readiness.
 
 ### Why the text is embedded
 
-Kaggle's unauthenticated request to \`raw.githubusercontent.com\` returned HTTP 404 because \`idea-hub\` is private. The first Kaggle run failed at source retrieval before reaching Gemini. To avoid a private repository token in the notebook, v2 embeds only the approved 422-word §2 excerpt and records its source commit and blob SHA. Do not expand this to other sections or copy the complete translation.
+Kaggle's unauthenticated request to `raw.githubusercontent.com` returned HTTP 404 because `idea-hub` is private. The first Kaggle run failed at source retrieval before reaching Gemini. To avoid a private repository token in the notebook, v2 embeds only the approved 422-word §2 excerpt and records its source commit and blob SHA. Do not expand this to other sections or copy the complete translation.
+
+
+### Kaggle execution evidence — 2026-12-27
+
+- Kernel: [zigomaro/hippel-gemini-live-audiobook-lab](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version 2.
+- Status read-back: \`KernelWorkerStatus.COMPLETE\`.
+- Notebook task marker: \`650c2f71-7e64-49db-a22e-42d2f3ac99ce\`.
+- The log confirms §2 has 422 words and 8 paragraphs and the source commit/blob SHA match the pinned translation.
+- The log reports \`Gemini credential available: False\`; output read-back is \`hippel_live_preflight.json\` with \`blocked_missing_kaggle_secret\` (86 bytes; SHA-256 \`3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7\`).
+- No WAV/FLAC, transcript, or manifest was generated because the Live API was not called. See [run receipt](../runs/2026-12-27-kaggle-v2-preflight.json).
 
 ## 3. Main hypothesis: Live as a text-to-voice renderer
 
-Use the stable \`gemini-live-1\` model through the Live API:
+Use the stable `gemini-live-1` model through the Live API:
 
 1. Send the reviewed Russian passage as a text turn.
 2. Request audio output and one selected voice.
