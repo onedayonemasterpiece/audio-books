@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27 (recovery review after the reported Kaggle launch pause)  
+**Last updated:** 2026-12-27 (secure Kaggle preflight completed; Live admission remains blocked)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
@@ -32,7 +32,7 @@ Only the approved pilot passage is embedded in the Kaggle notebook. Do not copy 
 ## 3. Repository and working files
 
 - Branch: `book/hippel`.
-- Last branch head independently read during this recovery review: `2189febbba00308e295d7616cef9c21907aa6965`, commit time `2026-12-27T11:35:50Z` (this is the latest GitHub branch commit observed in that check, not proof that no uncommitted/local work exists).
+- Material commits on this recovery path: runner hardening `111245615f24628133db5227eb43ab65f017673a`; secure-run preflight receipt `c50137f76b969b93e0ea6a1d7bcf1e789cda420a`. The branch may have newer documentation commits; read current GitHub branch head before writing.
 - [Hippel README](../README.md)
 - [Experiment plan](EXPERIMENT_PLAN.md)
 - [Quality criteria](QUALITY_CRITERIA.md)
@@ -43,53 +43,47 @@ Only the approved pilot passage is embedded in the Kaggle notebook. Do not copy 
 
 The metadata template intentionally contains an empty `dataset_sources`. The two run-scoped private dataset references must be injected only into a temporary staged metadata copy, never committed to the repository.
 
-## 4. Current execution status — distinguish evidence from reports
+## 4. Current execution status — reconciled against the official DevCoveer Kaggle CLI
 
-### Last repository-backed Kaggle run
-
-The latest concrete run receipt committed in this branch is the historical v2 preflight:
+### Historical v2 preflight (zigomaro)
 
 - Kernel: [`zigomaro/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/zigomaro/hippel-gemini-live-audiobook-lab), version 2.
 - Task marker: `650c2f71-7e64-49db-a22e-42d2f3ac99ce`.
-- Status read-back: `KernelWorkerStatus.COMPLETE`.
-- The notebook verified the pinned §2 text as 422 words / 8 paragraphs.
-- Output: `hippel_live_preflight.json`, 86 bytes, SHA-256 `3856652ee6fc71f01871eba76b19cd24fd6361dcae303876b250dd50f78040c7`.
-- Preflight status: `blocked_missing_kaggle_secret`.
-- `live_api_called=false`, `audio_generated=false`; no WAV/FLAC, transcript or audio manifest exists for that run.
-- Receipt: [`2026-12-27-kaggle-v2-preflight.json`](../runs/2026-12-27-kaggle-v2-preflight.json).
+- Status: `KernelWorkerStatus.COMPLETE`.
+- It verified the pinned §2 text as 422 words / 8 paragraphs.
+- Its only output was the old `blocked_missing_kaggle_secret` preflight JSON and log; no provider call or audio was produced. This is historical and was superseded by the secure handoff below.
 
-This v2 receipt is historical. It describes the old manual Kaggle Secret preflight and is **not** evidence that the later encrypted delivery path ran or generated audio.
+### Latest secure run (richss777, invoked through the events-bot DevCoveer project route)
 
-### Later secure-runner activity reported in the inherited conversation
+- DevCoveer durable job: `job_52d12cfe7b199af76c2b2422`, status `succeeded`, exit code 0, duration 403,455 ms.
+- Secure runner task: `4933ca89-d2e0-41ab-9432-ce430b666583`.
+- Kernel: [`richss777/hippel-gemini-live-audiobook-lab`](https://www.kaggle.com/code/richss777/hippel-gemini-live-audiobook-lab), version 2, terminal `KernelWorkerStatus.COMPLETE`.
+- The new runner waited for both private datasets to report `status=ready`, version 1, before pushing.
+- Kaggle metadata was pulled back after push. The exact two expected `dataset_sources` matched the server read-back; `dataset_sources_verified=true`, and the CLI emitted no `invalidDatasetSources` warning.
+- Notebook successfully mounted and decrypted the split encrypted authority bundle, installed the private `ai-resource-control` SDK 0.1.14, and validated the pinned excerpt (422 words / 8 paragraphs).
+- Authority preflight: connection true, ledger match true, Vault-wrapped key delivery ready true.
+- Live admission is still blocked: `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model-specific policy rows 0, numeric policy ready false, distinct policy scopes 0. Therefore `provider_call_made=false`; the Google provider was not contacted.
+- Run output: `hippel_live_preflight.json` (402 bytes, SHA-256 `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`) and log (5,385 bytes, SHA-256 `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`).
+- No WAV, FLAC, transcript, or audio manifest exists. `audio_generated=false`.
+- Temporary private datasets `richss777/hippel-live-cipher-4933ca89d2` and `richss777/hippel-live-key-4933ca89d2` were each deleted successfully after terminal status. A subsequent authenticated inventory query returned `No datasets found`.
+- Complete redacted receipt: [`2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
 
-The owner-provided conversation transcript reports that the work subsequently progressed through: investigation of the `events-bot` secret-delivery design; inspection of the central Live authority and limiter; implementation of split encrypted Kaggle inputs; runner/notebook updates; private SDK wheel build; staged source copies; a secure Kaggle launch attempt; waiting for a terminal kernel result; recovery-snapshot checks; Kaggle dataset inventory and kernel-status checks.
+**Conclusion:** encrypted secret handoff, dataset attachment, notebook execution, metadata verification, and post-run cleanup are now demonstrated end-to-end. The remaining blocker is production Live admission (consumer + model + model-specific numeric quota policies), not Kaggle authentication or secret delivery. Do not equate this successful preflight with generated audio.
 
-However, that transcript does not include the exact final secure-runner task/job ID, generated `task_run_id`, Kaggle kernel version, terminal status, output file checksums, or dataset-deletion read-backs. The repository's latest checked-in run receipt is still v2. Therefore the exact latest runtime state after those reported operations is **UNKNOWN** until independently read from the official Kaggle CLI and the runner/job receipts.
+## 5. Current secure runner behavior
 
-Do not state that v3 or a secure run completed, that audio exists, or that temporary datasets were deleted without exact evidence. The owner stopped the previous window after observing roughly an hour without new Kaggle launches; treat the launch pause as a real unresolved incident, not as proof that Kaggle itself is hung.
+Latest runner in `books/hippel/tools/secure_kaggle_runner.py`:
 
-## 5. Confirmed runner defect to address before another push
+- GitHub blob SHA: `250fd75cb97bde95826290963578ae46d216ccd5`.
+- Commit: `111245615f24628133db5227eb43ab65f017673a`.
+- The earlier missing `import re` defect is fixed.
+- The runner creates the cipher and key datasets, then polls `kaggle datasets status --format json` until each has `status=ready` and a positive `current_version_number`. It does not push a kernel while a dataset is still publishing.
+- Immediately after `kernels push`, it pulls the saved kernel metadata and requires exact equality between expected and server-read-back `dataset_sources`. It also detects Kaggle's `invalidDatasetSources` warning even when the CLI reports a successful kernel version.
+- It records a redacted durable receipt for failures, including the failing phase, push state, last kernel state, dataset refs, and cleanup outcomes. It never writes secrets, ciphertext, Fernet key, or credential-bearing subprocess output to the receipt.
+- It deletes datasets only after a confirmed terminal kernel state (or when no push was attempted), then verifies their absence through the authenticated Kaggle inventory. An unknown/nonterminal run retains datasets for safe reconciliation.
+- The exact version synced into the DevCoveer runtime passed `py_compile`.
 
-Current inspected file: `books/hippel/tools/secure_kaggle_runner.py`, Git blob SHA `816fc3e009909330c46718fbb3d5b2dbfd9dfc48`.
-
-Static inspection found a concrete bug:
-
-- The module calls `re.search(...)` after `kaggle kernels push` to validate the success message.
-- The module does **not** import `re`.
-- If the push command succeeds, evaluation reaches `re.search` and raises `NameError` before the runner records the terminal kernel state.
-- At that point `push_attempted=True` and `terminal_state="NOT_STARTED"`. The `finally` cleanup condition only deletes datasets for a confirmed terminal state or when no push was attempted. Therefore this exception path skips cleanup and may leave the two private input datasets behind.
-- The exception handler emits a generic error code/type, but the normal durable JSON receipt is written later in `main()`; an exception at this point can therefore also leave no normal run receipt.
-
-This is a **confirmed source-level defect**. It is a plausible explanation for a failed/aborted launcher window, but no runtime trace has yet tied this exact exception to the reported hour-long launch gap. Do not claim causality until the relevant runner log/job output is read.
-
-Required repair and safety checks before another push:
-1. Add the missing standard-library import.
-2. Make all post-push exceptions produce a durable redacted receipt containing `task_run_id`, kernel ref, push-attempted state, phase, dataset refs, last known kernel status and cleanup state; never put secrets, ciphertext, Fernet key or subprocess output containing credentials in the receipt.
-3. Reconcile kernel status before cleanup. If status is confirmed terminal, delete both datasets and verify they are absent from the authenticated Kaggle inventory. If status is unknown/nonterminal, retain datasets and record the reason; never delete inputs still potentially needed by a running kernel.
-4. Ensure an exception after successful push does not strand cleanup forever: persist exact dataset refs and allow a safe recovery/cleanup operation after terminal status is independently confirmed.
-5. Add a static test that catches the missing import / undefined names and tests the post-push exception paths.
-
-Do not start a duplicate kernel until the existing kernel's latest status and any possibly in-flight runner are reconciled.
+The previous runtime failure was not caused by a missing CLI login. The old run under `richss777` failed in notebook cell 2 with `secure_dataset_pair_missing_or_ambiguous`; the pulled metadata showed `dataset_sources: ["", ""]`. A separate dataset-binding test and the latest real Hippel run showed that ready datasets are preserved and consumed correctly when pushed after publication readiness.
 
 ## 6. Secure Gemini authority and Kaggle data lifecycle
 
@@ -106,7 +100,7 @@ The intended secure design follows the active split-dataset pattern investigated
 
 Never print, persist, commit, or expose provider keys, authority service credentials, Fernet keys, plaintext bundles, ciphertext, SSH output, or secret-bearing subprocess output. Do not ask the owner to paste secrets into chat.
 
-The local DevCoveer identity `zigomaro` is the Kaggle actor. The production container supplies encrypted authority material; it is not itself the Kaggle CLI identity. Use the official Kaggle CLI route through DevCoveer for kernel push/status/output and dataset inventory/delete verification. Do not treat denied Kaggle connector calls as evidence about the official CLI state.
+Two Kaggle actors have been evidenced and must not be conflated. The historical v2 preflight used `zigomaro`. The secure handoff run described in §4 used `richss777` because it was launched through the `events-bot-new` DevCoveer route; the kernel and both private datasets belonged to that same actor. The production container supplies encrypted authority material; it is not itself the Kaggle CLI identity. Use the official Kaggle CLI route through DevCoveer for kernel push/status/output and dataset inventory/delete verification. Do not treat denied Kaggle connector calls as evidence about the official CLI state. Keep profile ownership and dataset sources consistent within each run.
 
 ## 7. Live admission dependency — do not bypass fail-closed
 
@@ -118,7 +112,7 @@ As of the latest GitHub read-back in this recovery review, [`ai-resource-control
 - It deliberately adds **no enabled numeric quota policy rows**.
 - The source-only migration has not been applied to the canonical production authority, according to the PR body.
 
-The existing authority was previously read-only checked and did not yet contain the `audiobooks` consumer, the `gemini-live-1` model, or enabled numeric policies for it. Re-check the live authority before any provider call; the PR being open is not enrollment. Deployment and quota enrollment require the normal authorized owner path. Never copy Gemini 3.8 Live policy numbers to `gemini-live-1` without current model-specific evidence. Until admission is confirmed, the notebook must fail closed before contacting Google.
+The latest secure Kaggle preflight independently confirmed the same production state: authority connected and ledger matched, but `audiobooks_consumer_enabled=false`, `gemini_live_1_registered=false`, enabled model-specific policy rows 0, and distinct scopes 0. The PR being open is not enrollment. Deployment and quota enrollment require the normal authorized owner path. Never copy older Gemini Live policy numbers to `gemini-live-1` without current model-specific evidence. Until admission is confirmed, the notebook must fail closed before contacting Google.
 
 ## 8. Model and audio design
 
@@ -153,9 +147,9 @@ Compare at least two controlled narration directions on identical text and voice
 
 1. Read this file first, then `README.md`, `EXPERIMENT_PLAN.md`, `QUALITY_CRITERIA.md`, the notebook, metadata template, secure runner and any files under `runs/`.
 2. Read the exact current runner job/process result and its durable receipt, if present. Recover `task_run_id`, kernel version, dataset refs and phase. Do not start a new run merely because a prior window stopped responding.
-3. Query the official Kaggle CLI as profile `zigomaro`: list the exact kernel/version/status and its latest outputs; also enumerate both temporary dataset slugs. Reconcile any active or unknown kernel before deciding whether a new push is safe.
+3. Query the official DevCoveer Kaggle CLI using the same profile that owns the target kernel and its private datasets. The secure run through `events-bot-new` used `richss777`; the historical v2 run used `zigomaro`. Check exact kernel/version/status and output; reconcile any active or unknown kernel before another push.
 4. Compare those live results with committed receipts. Record each observation with timestamp, exact status, task/run/version identifiers, output filenames/checksums and dataset cleanup read-back.
-5. Re-stage the current runner source from `book/hippel` into DevCoveer and validate that exact staged file; do not reuse `.devcoveer/runtime-tmp/hippel-launcher/secure_kaggle_runner.py` until it is synchronized. Verify no live run needs the old datasets.
+5. Stage the current runner source from `book/hippel` into the chosen DevCoveer runtime and validate that exact staged file. The secure-run staging folder `.devcoveer/runtime-tmp/hippel-run-20261227/` contains the current runner used for the successful preflight. Do not reuse any differently named stale runtime copy. Verify no live run needs the old datasets.
 6. Re-check the production Live authority and PR #37 deployment state. Do not bypass missing consumer/model/policy admission.
 7. Only then make one controlled secure launch. Poll to a terminal status, download output, and verify both private datasets were deleted and are absent from the authenticated inventory.
 8. Do not mark the audio experiment as successful until a WAV/FLAC with checksum exists, the complete sample has been listened to, and the quality rubric is filled in.
@@ -214,3 +208,32 @@ Do not bypass this with legacy `gemini-3.8-live` quotas or a raw provider key. T
 
 - Full machine-readable evidence: [`2026-12-27-devcoveer-live-audit.json`](../runs/2026-12-27-devcoveer-live-audit.json).
 - Next action: fix exception-path receipts in the current runner source; do not reuse the stale runtime copy; wait for authorized production admission deployment and model-specific quotas; then launch one secure Kaggle run, verify terminal status and deletion of both temporary datasets, and listen to the complete generated audio before accepting it.
+
+## 13. Latest secure-run reconciliation — 2026-12-27
+
+This section supersedes earlier uncertainty about the secure-runner launch, dataset-source attachment, local Kaggle authentication, and dataset cleanup.
+
+### Exact evidence
+
+- Durable DevCoveer job: `job_52d12cfe7b199af76c2b2422`, `succeeded`, exit code 0, run time 403,455 ms.
+- Task run ID: `4933ca89-d2e0-41ab-9432-ce430b666583`.
+- Target kernel: `richss777/hippel-gemini-live-audiobook-lab`, version 2, `COMPLETE`.
+- Runner commit/blob: `111245615f24628133db5227eb43ab65f017673a` / `250fd75cb97bde95826290963578ae46d216ccd5`.
+- The two datasets both reached `ready`, version 1. Post-push kernel metadata read-back exactly matched both expected refs; no invalid-dataset warning was emitted.
+- Notebook evidence: encrypted authority bundle loaded; no local Google provider key; private resource-control SDK 0.1.14 installed; §2 is 422 words / 8 paragraphs; authority connected; ledger matched; wrapped-key delivery ready.
+- Preflight blocked only at model admission: consumer absent/disabled, `gemini-live-1` absent, zero enabled numeric policy rows and zero distinct policy scopes. `provider_call_made=false`.
+- The notebook did not make any Google provider call. No audio manifest, WAV, FLAC, or transcript was produced.
+- Both private datasets were deleted after `COMPLETE`; cleanup booleans are true and the following authenticated inventory query returned `No datasets found`.
+
+### Durable receipt and output checksums
+
+- Git-tracked receipt: [`runs/2026-12-27-kaggle-secure-preflight.json`](../runs/2026-12-27-kaggle-secure-preflight.json).
+- Preflight JSON SHA-256: `f92dca8cbb9e14b363f6d9a1218c58c590b971369390442b7d6415ce6a8d8409`.
+- Kaggle log SHA-256: `3ad9fd5110fbb9c199836cd3acabc4ab88922e776ba53a0505c96bfd7e422c39`.
+- Private SDK wheel SHA-256: `cf6661048f2d378dac60310316ba0de60d5d6281d0221aa4c0da99aa64ba6c33`.
+
+### Next executable step
+
+The Kaggle/secret-transfer path is no longer the blocker. The next step is to complete the owner-authorized production admission in `ai-resource-control`: deploy the `audiobooks` consumer and `gemini-live-1` model registration, and enroll only current model-specific numeric policies based on verified quota evidence. PR #37 is still open/draft and has no enabled policy rows. Do not bypass this with an existing consumer, raw Google API key, or an older model's policy. Once admission is live, run one more guarded sample, verify a real WAV/FLAC and manifest, and listen to all of it before scoring.
+
+The separate no-secret dataset-binding probe's first version showed zero matching files in its deliberately narrow one-level glob. That probe is diagnostic only and is not acceptance evidence for the real secure mount: the actual Hippel run demonstrably loaded the encrypted bundle and private wheel from the attached datasets. Do not use the probe's incomplete path test to override the real notebook evidence.
