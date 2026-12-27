@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at": "2026-12-27T16:25:34+02:00",
-  "status": "queued_not_terminal",
+  "status": "queued_known_code_defect",
   "task_run_id": "5a6b7c8d-9012-4e3f-a456-7890abcdef12",
   "kaggle": {
     "profile": "zigomaro",
@@ -33,19 +33,46 @@
     "automatic_retries": false,
     "secret_alias": "AUDIOBOOKS_GEMINI_API_KEY",
     "secret_available": "UNKNOWN_until_notebook_executes",
-    "provider_call_attempted": "UNKNOWN_until_notebook_executes",
+    "provider_call_attempted": "UNKNOWN_until_terminal_receipt",
     "audio_generated": false,
     "expected_outputs": [
       "run_receipt.json",
       "hippel_section_02_live_raw.wav",
       "hippel_section_02_live.flac",
       "hippel_section_02_live_transcript.txt"
-    ]
+    ],
+    "code_review": {
+      "reviewed_after_push": true,
+      "v3_can_generate_audio": false,
+      "defects": [
+        {
+          "code": "undefined_system_instruction",
+          "detail": "The uploaded generation cell references SYSTEM_INSTRUCTION, but v3 does not define it in any cell. If the dedicated secret is present, notebook execution raises NameError before the Live WebSocket connection is opened."
+        },
+        {
+          "code": "literal_backslash_newlines",
+          "detail": "The text prompt contains escaped literal backslash-n sequences rather than actual newline characters."
+        },
+        {
+          "code": "provider_attempt_flag_false_positive",
+          "detail": "The v3 code sets provider_call_attempted=true before entering the function that raises NameError, so that flag would not prove a provider request occurred."
+        }
+      ],
+      "correction": {
+        "repository_notebook_commit": "f6fcb4d7ac612c2c319b110877503d74f355f676",
+        "repository_notebook_blob_sha": "d2588ae7500e892e0d70e4ba60b5013a49b337ef",
+        "corrected_task_run_id": "6c9d0e1f-2345-4a67-b890-1c2d3e4f5061",
+        "corrected_stage": ".devcoveer/runtime-tmp/hippel-audiobook-v4-stage-20261227",
+        "corrected_stage_validation": "PASS; not pushed while v3 remains queued"
+      }
+    }
   },
   "limitations": [
     "No terminal Kaggle execution result has been observed; current provider status is QUEUED.",
     "This notebook version only checks the dedicated audiobook secret alias. It does not read or fall back to keys assigned to other products.",
     "The direct pilot path is one-shot and is not a replacement for the pending shared ai-resource-control audiobook consumer/policy rollout.",
-    "Listening review remains required even if audio is generated."
+    "Listening review remains required even if audio is generated.",
+    "Post-push review found two notebook source defects: SYSTEM_INSTRUCTION is undefined and prompt newlines are double-escaped. Version 3 cannot generate audio; if the dedicated secret is present, it fails before opening a Live session.",
+    "The v3 provider_call_attempted flag is set before entering the failing function and therefore cannot be treated as proof of a provider call."
   ]
 }
