@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import re
 import hashlib
 import os
 from pathlib import Path
@@ -260,6 +261,10 @@ def main() -> int:
     output_dir: Path | None = None
     status_detail = "not_started"
     preflight_status: str | None = None
+    push_accepted = False
+    kernel_version: int | None = None
+    error_code: str | None = None
+    error_type: str | None = None
 
     try:
         # Remote side reads secrets but emits only Fernet ciphertext and the
@@ -370,14 +375,21 @@ def main() -> int:
 
             CURRENT_PHASE = "push_private_kernel"
             push_attempted = True
+            # Treat every outcome as unknown until Kaggle acknowledges the push.
+            # Keep encrypted inputs until an independent terminal status is read.
+            terminal_state = "UNKNOWN"
             push = run(
                 [kaggle, "kernels", "push", "-p", str(staged_kernel), "--timeout", str(args.timeout_seconds)],
                 timeout=900,
             )
-            push_accepted = (
-                push.returncode == 0
-                and re.search(r"Kernel version\s+\d+\s+successfully pushed", push.stdout, re.IGNORECASE) is not None
+            push_match = re.search(
+                r"Kernel version\s+(\d+)\s+successfully pushed",
+                push.stdout,
+                re.IGNORECASE,
             )
+            push_accepted = push.returncode == 0 and push_match is not None
+            if push_match is not None:
+                kernel_version = int(push_match.group(1))
             if not push_accepted:
                 status_detail = "push_outcome_unknown_datasets_retained"
                 terminal_state = "UNKNOWN"
@@ -415,17 +427,35 @@ def main() -> int:
 
             # A timeout/unknown status deliberately retains the inputs. A known
             # terminal status is the only point at which the two datasets are deleted.
+    except Exception as exc:
+        error_type = type(exc).__name__
+        message = str(exc)
+        error_code = (
+            message
+            if isinstance(exc, RuntimeError) and message in SAFE_RUNTIME_CODES
+            else type(exc).__name__
+        )
+        status_detail = "exception_at:" + CURRENT_PHASE
     finally:
         if terminal_state in ("COMPLETE", "ERROR", "CANCELLED", "CANCEL_ACKNOWLEDGED") or not push_attempted:
             CURRENT_PHASE = "delete_and_verify_datasets"
             for ref in dataset_refs:
-                cleanup_results.setdefault(ref, delete_dataset(kaggle, ref))
+                try:
+                    cleanup_results.setdefault(ref, delete_dataset(kaggle, ref))
+                except Exception:
+                    cleanup_results.setdefault(ref, False)
 
     receipt = {
         "task_run_id": run_id,
         "kernel_ref": kernel_ref,
         "kernel_status": terminal_state,
         "status_detail": status_detail,
+        "phase": CURRENT_PHASE,
+        "push_attempted": push_attempted,
+        "push_accepted": push_accepted,
+        "kernel_version": kernel_version,
+        "error_code": error_code,
+        "error_type": error_type,
         "temporary_datasets": dataset_refs,
         "dataset_cleanup_succeeded": cleanup_results,
         "secret_bundle": {
@@ -450,17 +480,19 @@ def main() -> int:
 
     # The receipt contains identifiers and statuses only; never credentials or ciphertext.
     print(json.dumps({
+        "status": "ok" if error_code is None else "failed",
         "task_run_id": run_id,
         "kernel_ref": kernel_ref,
         "kernel_status": terminal_state,
         "status_detail": status_detail,
+        "error_code": error_code,
         "datasets_created": len(dataset_refs),
         "datasets_deleted": sum(cleanup_results.values()),
         "cleanup_count": len(cleanup_results),
         "receipt": str(receipt_path),
     }, ensure_ascii=False))
     cleanup_complete = len(cleanup_results) == len(dataset_refs) and all(cleanup_results.values())
-    return 0 if terminal_state == "COMPLETE" and cleanup_complete else 1
+    return 0 if error_code is None and terminal_state == "COMPLETE" and cleanup_complete else 1
 
 
 if __name__ == "__main__":
