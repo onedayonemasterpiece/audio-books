@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "run_id": "08bafa89-0c04-49f5-846b-7c572983f8b1",
+  "created_at_utc": "2026-12-29T22:08:05.449946Z",
+  "project": "Theodor Gottlieb von Hippel — Kreuz- und Querzüge des Ritters A bis Z",
+  "section": "§ 2. Семья",
+  "paragraph_range": [1, 2],
+  "disposition": "TECHNICAL_PASS_WITH_PACING_REVIEW",
+  "accepted_as_final_master": false,
+  "source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "full_section_stress_marked_sha256": "83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86",
+    "sample_script_sha256": "f58d045c328bb9661522ea059325c15f7b7d5b811ddbc580b23f0cdaa8768db3",
+    "word_count_whitespace_split": 121,
+    "paragraph_count": 2,
+    "textual_edit": "stress cue only: ева́нгели́ческо → евангели́ческо; no lexical change"
+  },
+  "generation": {
+    "provider": "Google Gemini Live",
+    "model": "gemini-3.8-live",
+    "voice_configured": "Algenib",
+    "voice_configuration_set_once": true,
+    "persistent_session": true,
+    "guarded_lease": true,
+    "provider_task_single": true,
+    "websocket_single": true,
+    "turns": 2,
+    "ready_seen": true,
+    "resumption_checkpoints": 1,
+    "reconnect_events": [],
+    "turn_complete_count": 2,
+    "generation_complete_count": 2,
+    "note_on_ready_telemetry": "The shared transport ready telemetry labels voice as Aoede due a known hardcoded field; actual generation configuration passed Algenib through speechConfig. Do not treat ready telemetry as authoritative voice evidence."
+  },
+  "turn_results": [
+    {
+      "turn": 1,
+      "paragraph": 1,
+      "words": 66,
+      "duration_seconds": 32.79,
+      "words_per_minute": 120.77,
+      "audio_event_count": 94,
+      "pcm_bytes": 1573920,
+      "wav_file": "turn-01.wav",
+      "wav_bytes": 1573964,
+      "wav_sha256": "cce0234c1d4f2954367a9f49a3c1530928f4259f54f1aea6bf24c017d57e33b2"
+    },
+    {
+      "turn": 2,
+      "paragraph": 2,
+      "words": 55,
+      "duration_seconds": 29.23,
+      "words_per_minute": 112.9,
+      "audio_event_count": 81,
+      "pcm_bytes": 1403040,
+      "wav_file": "turn-02.wav",
+      "wav_bytes": 1403084,
+      "wav_sha256": "698d560fbe1d932d26c2a66db8ba7ecaf2f47730ff85e0d2c39dd19c77c6374b"
+    }
+  ],
+  "pacing": {
+    "preferred_words_per_minute": [100, 115],
+    "review_band_words_per_minute": [90, 120],
+    "measured_turn_wpm": [120.77, 112.9],
+    "median_wpm": 116.84,
+    "first_to_second_change_percent": -6.52,
+    "status": "REVIEW_HOLD: paragraph 1 is 0.77 WPM above the upper review band; no end acceleration observed across the two turns"
+  },
+  "paragraph_pause": {
+    "target_acoustic_gap_ms": 500,
+    "native_tail_silence_after_turn_1_ms": 320,
+    "native_leading_silence_turn_2_ms": 20,
+    "inserted_silence_ms": 160,
+    "total_acoustic_gap_ms": 500
+  },
+  "assembly": {
+    "method": "ordered native PCM concatenation; no overlap or crossfade",
+    "reconstructed_pcm_byte_equal_to_master": true,
+    "exact_duplicate_one_second_pcm_windows_across_turns": [],
+    "time_stretch": false,
+    "rubber_band": false,
+    "playback_rate_change": false,
+    "pitch_shift": false,
+    "normalization": false,
+    "limiter": false,
+    "denoising": false,
+    "compression": false,
+    "crossfade": false
+  },
+  "outputs": {
+    "mp3": {
+      "file": "algenib-section-02-two-paragraphs.mp3",
+      "bytes": 1245164,
+      "sha256": "bde4273d7b421ce05defc8fe47d766cc07de7f5914e35de027b5767a1b4c3133",
+      "duration_seconds": 62.18,
+      "codec": "mp3",
+      "sample_rate_hz": 24000,
+      "channels": 1
+    },
+    "flac": {
+      "file": "algenib-section-02-two-paragraphs.flac",
+      "bytes": 1844452,
+      "sha256": "069924e4ca5f50ff2dbdd3cfe42dc089761c9632baf86af59f7e4a29a02ae1a9"
+    },
+    "wav": {
+      "file": "algenib-section-02-two-paragraphs.wav",
+      "bytes": 2984684,
+      "sha256": "d88c1cb4dfba6b85d005013376e2ad9c76e5259ec8fc553b70793da7b59555ab"
+    }
+  },
+  "post_control": {
+    "ffprobe_pass": true,
+    "ffprobe_duration_seconds": 62.18,
+    "ffmpeg_full_decode_xerror_pass": true,
+    "decoded_pcm_bytes": 1989760,
+    "decoded_duration_seconds": 62.18,
+    "duration_match": true,
+    "independent_google_live_asr": {
+      "model": "gemini-3.5-transcribe-live",
+      "input": "the final encoded MP3, not synthesis output transcript",
+      "expected_words": 121,
+      "transcribed_words": 121,
+      "normalized_sequence_similarity": 0.9835,
+      "final_ten_expected_words_recovered_contiguously": true,
+      "last_expected_word": "порядку",
+      "last_transcribed_word": "порядку",
+      "mismatches": [
+        {
+          "source": "придревнейших",
+          "asr": "предревнейших",
+          "classification": "likely ASR or pronunciation ambiguity; human listening required"
+        },
+        {
+          "source": "Розентали",
+          "asr": "резентали",
+          "classification": "proper-name ambiguity; human listening required"
+        }
+      ],
+      "omissions": [],
+      "insertions": [],
+      "reordered_phrases": []
+    },
+    "pcm_assembly_check": "pass",
+    "duplicate_window_check": "pass",
+    "mp3_verification_report_sha256": "a07c0f6784ebba5d561fd3951ebf363a1dde8142a17c471dace6e80116a19d3f",
+    "postcontrol_audit_sha256": "f3c6069e3e1c66939bc982a26b16fdbf46382734004c6cbd3f1939a82cf75545"
+  },
+  "human_audition": {
+    "performed_by_assistant": false,
+    "performed_by_owner_or_reviewer": false,
+    "echo_or_doubled_audio": "UNVERIFIED",
+    "timbre_consistency": "UNVERIFIED",
+    "join_naturalness": "UNVERIFIED",
+    "required_before_acceptance": true
+  },
+  "publication": {
+    "private_kaggle_dataset": "NOT_PUBLISHED",
+    "attempted_dataset_slug": "zigomaro/hippel-two-para-algenib-20261229",
+    "blocker": "Kaggle CLI in the host execution container has no authenticated Kaggle credentials; create command was rejected with Authentication required. Do not share a Kaggle URL until upload and file-list read-back pass.",
+    "assets_preserved_in_runtime": ".devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/two-paragraph-native-live-export/"
+  },
+  "runtime_artifacts": {
+    "project": "regional-knowledge-base",
+    "head": "2fe836d741b45c821fbc4ebca245c6e269e0855f",
+    "output_directory": ".devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/two-paragraphs-native-live-20261229/Algenib/",
+    "manifest_sha256": "99eb3c5290ffa0ffc98275ae3e0078359d3043a5d9a9733bebdd6c5c5e4a74e6",
+    "provider_event_trace_sha256": "0f05d39a6a53c58eee846666ea9fe7bf0efce11115bcba4f7eb24743543edaf9",
+    "event_trace_format_note": "This run's trace file used escaped backslash-n record separators; the audit parser normalized them. The runner was corrected to emit strict JSONL physical line separators for future runs."
+  },
+  "release_decision": "NOT_ACCEPTED_AS_FINAL_MASTER. Candidate is technically complete and the MP3 ending is verified, but paragraph 1 is slightly above the pace review ceiling and human acoustic audition for echo/timbre/joins plus confirmation of the two ambiguous words is outstanding.",
+  "required_next_actions": [
+    "Human audition the complete MP3 and record timestamps for timbre, echo/doubling, natural joins, pronunciation and pace.",
+    "If paragraph 1 sounds fast, regenerate the paragraph at generation time with a slower explicit delivery instruction; do not time-stretch the existing audio.",
+    "Confirm pronunciation of «Розентали» and «древнейших-придревнейших»; update the editorial ledger only if the audio actually deviates.",
+    "Publish the private artifact dataset only after Kaggle authentication is restored and file-list read-back confirms every expected file."
+  ]
+}
