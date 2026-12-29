@@ -36,7 +36,7 @@ The run artifacts were generated in the DevCoveer project regional-knowledge-bas
 - .devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/two-paragraphs-native-live-20261229/Algenib/
 - .devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/two-paragraph-native-live-export/
 
-The private Kaggle upload was attempted but could not be completed: Kaggle CLI authentication was missing in that host process. The dataset slug zigomaro/hippel-two-para-algenib-20261229 is reserved in the local metadata only; it is not a published dataset. Do not present a Kaggle URL until an authenticated upload and list/read-back have been performed.
+The private Kaggle dataset is now published and verified: https://www.kaggle.com/datasets/zigomaro/hippel-two-para-algenib-20261229. It was uploaded through the authenticated DevCoveer kaggle_cli route (project regional-knowledge-base, profile zigomaro). Dataset status returned ready; kaggle datasets files read-back listed 15 entries including the MP3, FLAC, WAV, both individual turn WAVs and all QA evidence. A prior ordinary Python run_tool attempt lacked credentials; it was superseded by the successful profile-routed CLI upload.
 
 The current runner was patched after this successful run to:
 - use a standard-library PCM silence detector (no numpy dependency);
