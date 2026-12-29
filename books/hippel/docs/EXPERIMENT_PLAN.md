@@ -163,3 +163,19 @@ One positive outcome remains: the Algenib voice stayed consistent across the tex
 - The previous delivery was presented without the assistant actually auditioning it. This is a process failure. Do not claim that listening occurred when it did not. If the current execution environment offers no reliable audio playback/audition path, record that limitation and do not mark the sample accepted pending an actual listening review.
 
 The detailed authoritative next-step protocol is [PERSISTENT_LIVE_SESSION_PROTOCOL.md](PERSISTENT_LIVE_SESSION_PROTOCOL.md). The machine-readable receipt [2026-12-29-persistent-live-rubberband-candidate.json](../runs/2026-12-29-persistent-live-rubberband-candidate.json) records the user's rejection and the unauthorized processing.
+
+
+### Proposed next §2 chunk map — pinned source, not yet generated
+
+The source has 422 whitespace-delimited words and 16 sentences. The next pilot uses six whole-paragraph blocks, estimated at 105 WPM. This produces five joins rather than fifteen:
+
+| Block | Paragraphs | Words | Estimated duration |
+|---|---:|---:|---:|
+| 1 | 1 | 66 | 37.7 s |
+| 2 | 2 | 55 | 31.4 s |
+| 3 | 3 | 63 | 36.0 s |
+| 4 | 4–5 | 99 | 56.6 s |
+| 5 | 6–7 | 76 | 43.4 s |
+| 6 | 8 | 63 | 36.0 s |
+
+These are planning estimates, not a promise of generated WPM. Use the exact source ranges and per-block SHA-256 values in [the chunk-map receipt](../runs/2026-12-29-next-pilot-chunk-map.json). Do not apply any post-generation tempo changes. The next run is not yet started.
