@@ -12,6 +12,8 @@ Use this rubric for every take. Score each dimension from 1 to 5 and write concr
 | Historical / unusual vocabulary | Terms are mangled or modernized incorrectly | Some words need phonetic direction | Deliberate terms are clear and consistently pronounced |
 | Punctuation and paragraphing | Stops, dashes, and quotations are ignored | Some unnatural pauses | Pauses support syntax, irony, and paragraph structure |
 
+Use the book-wide editorial [consistency ledger](../editorial/CONSISTENCY_LEDGER.md) for all recurring names, case forms, terms, capitalization and stress. Review gender, number, case government, pronoun antecedents and participle agreement before each new read-script is frozen.
+
 ## 2. Narrator and dramatic delivery
 
 | Dimension | 1 — unacceptable | 3 — usable with edits | 5 — release quality |
@@ -22,6 +24,14 @@ Use this rubric for every take. Score each dimension from 1 to 5 and write concr
 | Pace and breathing | Rushed, sluggish, or breathless | Several pacing fixes needed | Comfortable pace; long sentences remain intelligible |
 | Irony and humour | Misses or exaggerates the author's irony | Some comic turns land | Dry, intelligent irony; no parody |
 
+### Measured pace gate
+
+- Preferred rate: 100–115 words/minute for each logical paragraph group.
+- Review band: 90–120 words/minute. A turn outside the band is a hold and must be regenerated at source.
+- Difference between consecutive logical turns above 12% triggers review even when both rates are individually in range.
+- Any clear acceleration near the end of a chunk is a defect. Do not waive it because a following paragraph is slower.
+- Do not use post-generation time-stretch, Rubber Band, playback-speed changes or pitch/formant processing to force a target rate. Adjust the generation-time direction and chunk boundaries, then render a new take.
+
 ## 3. Audio engineering
 
 - No clipped syllables at the beginning or end.
@@ -30,10 +40,16 @@ Use this rubric for every take. Score each dimension from 1 to 5 and write concr
 - Voice level is stable and comfortable.
 - Paragraph gaps sound intentional.
 - Raw audio is preserved; edits are reversible and logged.
+- Every paragraph turn is saved independently at its server completion event.
+- The assembled PCM must reconstruct exactly from the original native turns and documented silence only.
+- Final MP3 must pass ffprobe and a full FFmpeg decode with error-fatal mode; decoded duration must match the container duration.
+- The final ten expected words must be recovered contiguously by independent ASR from the final MP3, and the final expected word must be present.
 
 ## 4. Transcript audit
 
-Compare the source text with the model's output transcription. Mark every mismatch as one of:
+The mandatory independent transcript check is performed on the final encoded MP3 using Google Live input-audio transcription (currently gemini-3.5-transcribe-live). The generator's same-session transcript is diagnostic only and does not replace independent ASR.
+
+Compare the source text with the independent transcript after conservative normalization of case, punctuation, and ё/е. Target sequence similarity is at least 0.97, with no unexplained omissions, additions, repetitions or reordering. Mark every mismatch as one of:
 
 - confirmed spoken omission;
 - confirmed spoken insertion / paraphrase;
@@ -41,13 +57,26 @@ Compare the source text with the model's output transcription. Mark every mismat
 - pronunciation / proper-name ambiguity;
 - unresolved — needs human listening.
 
-Do not automatically correct the transcript to match the source. It is an observation of the generated take, not proof of what was actually spoken.
+Do not automatically correct the transcript to match the source. It is an observation of the generated take, not proof of what was actually spoken. Rare compounds and proper names require targeted listening when the transcript differs.
 
-## 5. Minimum release threshold
+## 5. Human acoustic sign-off
 
-For a pilot passage: no score below 4 for word fidelity, Russian pronunciation, naturalness, or engagement; average at least 4 across all dimensions; and no unresolved textual deviation. If any critical dimension fails, rerender or switch to conventional TTS rather than hiding the defect with editing.
+ASR is not an echo detector and PCM assembly checks do not prove the absence of doubled speech inside a model-generated turn. A human listener must review the complete assembled MP3 and record timestamped observations for:
 
-## 6. Listener notes
+- voice and timbre consistency from beginning to end;
+- echo/doubled speech, phase artifacts, clicks, clipping, breaths and noise;
+- naturalness of joins and paragraph spacing;
+- first and final syllables, sentence endings and final word;
+- proper names, rare vocabulary, stress and inflection;
+- pace, breathing and literary delivery.
+
+Never claim that the assistant or a human listener auditioned a file unless it actually happened. Where a reliable audition path is unavailable, record human_audition=not_performed; the take is not accepted.
+
+## 6. Minimum release threshold
+
+For a pilot passage: no score below 4 for word fidelity, Russian pronunciation, naturalness, or engagement; average at least 4 across all dimensions; and no unresolved textual deviation. The mandatory MP3 decode, independent-ASR ending check, pace gate and human acoustic sign-off must all pass. If any critical dimension fails, rerender or switch to conventional TTS rather than hiding the defect with editing.
+
+## 7. Listener notes
 
 Record:
 - strongest moment;
@@ -56,3 +85,7 @@ Record:
 - where the pace or intonation distracted from meaning;
 - whether the listener would continue to the next section;
 - the one change to test in the next take.
+
+## 8. Current test disposition
+
+The 2026-12-29 two-paragraph pilot passed full MP3 decoding and independent Google Live end-of-file transcription. It remains on pace review because paragraph 1 measured 120.77 WPM; paragraph 2 measured 112.90 WPM. Human review for echo/timbre and two ASR ambiguities remains outstanding. See the [run receipt](../runs/2026-12-29-two-paragraph-native-live-qa.json) and [production workflow](PRODUCTION_WORKFLOW.md).
