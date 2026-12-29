@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-27 (Kaggle v3 COMPLETE but blocked before provider call; no audio generated; corrected v4 source staged, not pushed)  
+**Last updated:** 2026-12-29 (persistent Live §2 candidate generated, tempo-controlled, ASR-checked; human listening still pending)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
@@ -408,3 +408,51 @@ regional-knowledge-base/.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/
 - This is a separate fail-closed provider admission gate after the encrypted bundle is successfully transferred. Do not borrow the older gemini-3.8-live policies or invent a quota. Dataset transfer does not by itself enable the consumer or model.
 
 Machine-readable staging/run state: [secure handoff staging for zigomaro](../runs/2026-12-27-secure-handoff-zigomaro-staging.json).
+
+
+## 17. Latest verified §2 result — 2026-12-29
+
+**This section supersedes earlier statements in §§3–16 that no target-account audio had been generated.** Those sections remain as historical incident/recovery evidence and should not be read as current state.
+
+### Persistent Live generation
+
+- The source is still the exact pinned §2 text: 422 whitespace words, 8 paragraphs, 16 sentences; stress-marked script SHA-256 `83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86`.
+- One `run_guarded(consumer="audiobooks")` lease and one `live_interaction.provider.run` task handled 16 sequential sentence turns in one persistent Gemini Live Algenib session. Voice and system instruction were set once; one resumption checkpoint was observed; no Live reconnection occurred.
+- Critical transport rules: text is gated on `ready` / `resumed`; `queued_at` is stamped at actual dispatch after readiness; fail closed on `input_dropped`; write WAV and turn receipt immediately at every `turn_complete`.
+- Prompt-only adaptive pacing failed. Native sentence WPM ranged from 87.27 to 144.20; the last turn was 31.6% faster than the first. Do not treat narrator instructions or per-sentence prompt feedback as a reliable tempo controller.
+
+### Tempo-controlled candidate
+
+- A separate, non-resynthesis post-process applies FFmpeg Rubber Band independently to each complete sentence WAV, with formant preservation and a quality pitch setting, then a soft peak guard. Target rate is 103 WPM per sentence.
+- Final candidate duration: 250.535 seconds (4:10.535).
+- Inter-sentence pauses: 280 ms within paragraphs and 500 ms at paragraph boundaries; native boundary silence is retained, no cross-fades.
+- PCM clipping scan: zero clipped samples.
+- This is a listening candidate only; it is **not** accepted for full-book production.
+
+### Independent ASR result
+
+- A separate guarded Gemini Live input-audio transcription completed for all 16 final processed sentence WAVs.
+- Normalized token totals: 419 expected / 419 transcribed; ordered similarity 98.57%.
+- No whole sentence was repeated or reordered according to the ASR alignment. Several lexical/compound differences remain for listening review.
+- The independent ASR missed “за” in turn 13 on both processed and raw audio, but the generation session's own output transcription contains “Из-за”. Treat this as UNKNOWN until heard.
+- One continuous 4:10 master ASR pass did not finish within the lease window; per-sentence ASR is the verified check for this pilot.
+
+### Private Kaggle output
+
+- Dataset: [zigomaro/hippel-rubberband-02-20261229](https://www.kaggle.com/datasets/zigomaro/hippel-rubberband-02-20261229), read-back status `ready`.
+- MP3: `algenib-section-02-rubberband-controlled.mp3`, SHA-256 `efebd4fe48a540b77d6ae9897dfef33512d589f600b365d43a8c4cf08fd87976`.
+- FLAC: `algenib-section-02-rubberband-controlled.flac`, SHA-256 `f591eeb179369ff5ae04e172d62646bc8de2e2e1ab4d7a2b0fce1503a8718bf2`.
+- WAV: `algenib-section-02-rubberband-controlled.wav`, SHA-256 `ccb5ddaf565ba0054a67440c27139a399abc639ed1b53732132a3c77423cc17e`.
+- Machine-readable run evidence: [2026-12-29 persistent Live + Rubber Band candidate](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
+
+### Acceptance state
+
+- Source identity and sentence segmentation: PASS.
+- One persistent Live session / stable voice configuration: PASS technically; perceived timbre stability remains UNKNOWN pending listening.
+- Deterministic target pacing after Rubber Band: PASS technically (103 WPM measured per complete sentence).
+- Independent ASR of all 16 turns: PASS with lexical uncertainties.
+- Clipping: PASS (zero clipped samples).
+- Human listening and literary delivery review: NOT PERFORMED.
+- Full-book rollout: NOT APPROVED. First listen to the complete MP3; inspect especially turns 1, 7, 13, 15 and paragraph boundaries, then decide whether this candidate becomes the §2 accepted master.
+
+The runner and scratch execution were carried out in the registered `regional-knowledge-base` DevCoveer workspace because a local `audio-books` checkout was not registered there. No tracked RKB files were modified. The candidate audio and permanent working protocol/receipts are stored in the canonical private Kaggle and `audio-books/book/hippel` locations respectively.
