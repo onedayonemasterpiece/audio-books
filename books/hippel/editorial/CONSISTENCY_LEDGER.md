@@ -34,7 +34,7 @@ References:
 
 ### Open pronunciation check: Розентали
 
-The independent transcription of the final MP3 returned «резентали», while the approved text and same-session transcript both have «Розентали». This is a proper-name ambiguity in the ASR evidence, not proof that the narrator said the wrong word. Keep the written form «Розентали» and verify the actual vowel by listening before approving the take. If the pronunciation is confirmed as wrong, add an explicit phonetic cue and regenerate the whole affected paragraph in a consistent voice session.
+The first split-turn candidate's independent transcription returned «резентали», while the approved text and same-session transcript had «Розентали». The preferred one-turn candidate's independent transcription returned «Розентали» correctly. This shows the first mismatch may have been ASR-specific; it is not evidence that the preferred take is wrong. Keep the written form «Розентали». Actual vowel quality still needs human listening before approving the take; do not mark a phonetic correction from an isolated ASR error.
 
 ### Open pronunciation check: древнейших-придревнейших
 
@@ -71,4 +71,4 @@ The agreement map is validated for paragraphs 1–2 only. Do not infer that late
 - Removed the extraneous acute accent before «евангели́ческо-лютера́нскому».
 - No case endings, gender/number agreement, lexical tokens, punctuation or sentence order were intentionally changed.
 - The resulting two-paragraph script contains 121 whitespace-delimited words and has SHA-256 f58d045c328bb9661522ea059325c15f7b7d5b811ddbc580b23f0cdaa8768db3.
-- Independent MP3 ASR produced two substitutions for review: «придревнейших» → «предревнейших» and «Розентали» → «резентали». No word omission, addition or reordering was identified in the normalized 121-word comparison.
+- The first split-turn candidate's independent MP3 ASR produced two substitutions: «придревнейших» → «предревнейших» and «Розентали» → «резентали». The preferred one-turn candidate retained only the compound mismatch («придревнейших» → «предревнейших»); it recognized «Розентали» correctly. Both runs preserved 121/121 words with no omissions, additions or reordering. The compound remains an ASR/pronunciation ambiguity requiring human listening, not an automatic lexical correction.
