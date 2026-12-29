@@ -176,7 +176,7 @@
     "accepted_for_full_book": false,
     "final_candidate_status": "rejected_by_user"
   },
-  "next_gate": "Do not reuse the Rubber Band output. Next pilot must synthesize logical 45-60 second text blocks (whole sentences grouped at natural semantic/paragraph boundaries) inside one persistent Live session; retain native unprocessed PCM; assemble strictly sequentially with no overlap/crossfade; perform full acoustic QA before delivery. Investigate the perceived echo rather than assuming it is a join or ASR issue.",
+  "next_gate": "Implement and run the six-block persistent Live pilot using native PCM only; add audio event/buffer accounting and sample-range proof; perform a genuine full-file audition if a valid playback path is available before delivery.",
   "user_review": {
     "date": "2026-12-29",
     "result": "FAIL",
@@ -190,5 +190,67 @@
     "positive_finding": "The single persistent Live session did achieve a consistent Algenib voice across turns.",
     "acceptance": "rejected",
     "accepted_for_full_book": false
+  },
+  "next_experiment": {
+    "status": "chunk_map_ready_generation_not_started",
+    "chunk_map": "../runs/2026-12-29-next-pilot-chunk-map.json",
+    "chunks": [
+      {
+        "chunk": 1,
+        "paragraphs": [
+          1
+        ],
+        "words": 66,
+        "estimated_seconds_at_105_wpm": 37.7
+      },
+      {
+        "chunk": 2,
+        "paragraphs": [
+          2
+        ],
+        "words": 55,
+        "estimated_seconds_at_105_wpm": 31.4
+      },
+      {
+        "chunk": 3,
+        "paragraphs": [
+          3
+        ],
+        "words": 63,
+        "estimated_seconds_at_105_wpm": 36
+      },
+      {
+        "chunk": 4,
+        "paragraphs": [
+          4,
+          5
+        ],
+        "words": 99,
+        "estimated_seconds_at_105_wpm": 56.6
+      },
+      {
+        "chunk": 5,
+        "paragraphs": [
+          6,
+          7
+        ],
+        "words": 76,
+        "estimated_seconds_at_105_wpm": 43.4
+      },
+      {
+        "chunk": 6,
+        "paragraphs": [
+          8
+        ],
+        "words": 63,
+        "estimated_seconds_at_105_wpm": 36
+      }
+    ],
+    "joins": 5,
+    "processing": "native Live PCM only; no time-stretching, speed change, Rubber Band, normalization, limiting, denoising or other post-generation sound alteration",
+    "assembly": "ordered non-overlapping PCM concatenation; no cross-fades; native segment pauses; verify exact sample ranges and no duplicate buffer appends",
+    "persistent_session": "one run_guarded lease and one Live transport; Algenib/system instruction set once",
+    "echo_investigation": "cause UNKNOWN; inspected code emits each model audio inlineData part once and prior observer appended each audio event once; next runner must persist per-event payload hashes/counts and final master sample offsets",
+    "listening_gate": "do not claim audition unless real playback is performed; no candidate acceptance until acoustic listening review"
   }
 }
