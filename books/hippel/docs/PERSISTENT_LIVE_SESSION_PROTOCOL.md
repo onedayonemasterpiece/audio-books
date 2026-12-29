@@ -15,7 +15,7 @@ The shared `live_interaction.provider.run` transport already accepts multiple se
 
 1. Start one `run_guarded(consumer="audiobooks")` lease for the complete pilot block. Run one shared provider task (`live_interaction.provider.run`) behind it.
 2. Send one initial `start` message. Set model, voice (Algenib), narrator system instruction, output transcription and context-window compression once. Do not change voice or narrator instructions between paragraph turns.
-3. Group complete source sentences into bounded text turns. Never split inside a sentence. A sentence may be a short turn (the §2 pilot used 16 turns of 11–51 words). Keep the Live session persistent across these turns; use sentence boundaries for pacing measurement and precise ASR alignment.
+3. Group complete source sentences into logical narration blocks targeting approximately 45–60 seconds each. In §2 this should mean several adjacent sentences per turn, with boundaries at natural paragraph or semantic transitions. Do not send one sentence per turn merely to simplify ASR, and never isolate only a few words. Do not split a sentence unless it is exceptionally long and a genuinely natural clause boundary is necessary. Keep the Live session persistent across all turns.
 4. Send the first text only after provider event `ready`. Stamp `queued_at` at actual dispatch time. The shared sender drops inputs when no WebSocket is ready and fences inputs whose timestamp predates a reconnect; omitting `queued_at` causes a zero timestamp and can result in a silent drop.
 5. After each provider `turn_complete`, finalize that turn's PCM and output transcription, then enqueue exactly the next text. Never enqueue the next audio text before the previous turn has completed. After the last `turn_complete`, send `stop` and let `run_guarded` release the single lease.
 6. If the provider emits `go_away` or `reconnecting`, pause the input gate. Resume dispatch only after `resumed`; stamp the message timestamp after that event. Retain the same logical session through the provider's session-resumption checkpoint. If an input is explicitly reported as dropped, do not silently mark the turn complete; record the exact turn as unresolved and recover it only after confirming the prior turn was not spoken.
@@ -26,7 +26,7 @@ The shared `live_interaction.provider.run` transport already accepts multiple se
 - Keep one voice setting and one fixed narrator instruction for the entire logical session.
 - The instruction should ask for a steady moderate pace, but this is not evidence that the audio is steady.
 - Measure every text turn independently: source word count, audio duration, WPM, and change versus prior turns. Start with a target around 110–115 words/minute for this passage. Treat this as an empirical target to tune, not a universal rule.
-- Retain each native turn WAV. Do not time-stretch or normalize while diagnosing the model's delivery.
+- Retain each native turn WAV. Do not time-stretch, use Rubber Band, change playback speed, normalize loudness, limit peaks or otherwise remaster the narration unless the user explicitly authorizes that exact processing. Pace is to be controlled during generation by logical chunk sizing and consistent session instructions, not by altering finished speech.
 - Compare acoustic windows (level, spectral features, coarse F0 proxy) only as diagnostics. Phoneme and intonation changes can alter these features; no acoustic scalar proves perceived speaker identity.
 - Timbre stability requires timestamped listening notes and, where possible, a speaker/timbre comparison across the turns.
 
@@ -36,7 +36,7 @@ For every turn retain the exact source text, provider output transcription, PCM/
 - Compare the provider output transcription with that turn's source text; this is a diagnostic only, not proof of what was actually spoken.
 - Run a separate ASR pass over the final stitched WAV and retain word-level or segment timestamps where supported. Align its transcript against the source in order, and inspect every mismatch near a turn boundary. Do not treat ASR errors as confirmed spoken errors without listening.
 - The shared provider's output transcription is available in-session. A separate input-audio transcription pass has now been demonstrated using `gemini-3.8-live` in short, separate guarded `audiobooks` sessions (one per sentence). This is independent of the generation session but is the same model family, not a different ASR model. The long whole-master ASR call exceeded the lease window; per-sentence ASR completed 16/16. Do not bypass `run_guarded` or call unregistered models.
-- Estimate the native trailing silence of turn N and leading silence of turn N+1 from PCM. Retain both. Add only the additional silence required to meet a 400–600 ms audible paragraph gap. Never use overlapping cross-fades or a fixed pause that truncates either native boundary.
+- Estimate native leading/trailing silence of every turn from PCM and retain it. Join audio strictly in source order using non-overlapping PCM concatenation; no cross-fades or overlapping samples. Add only natural pauses needed at the chosen semantic/paragraph boundary, not a pause after every sentence. Record the exact source turn IDs, sample offsets and inserted silence at every join.
 - Keep the raw turns and the assembled WAV/FLAC/MP3. Record the exact joining method and inserted silence per boundary.
 - Acceptance requires no missing/repeated words, no cut phoneme, no unintended overlap, a natural pause, and a completed human listening review. API success or ASR similarity alone is not acceptance.
 
@@ -97,3 +97,30 @@ A single continuous ASR pass over the entire 4:10 master exceeded the guarded le
 The private Kaggle dataset `zigomaro/hippel-rubberband-02-20261229` is read-back `ready` and contains the MP3/FLAC/WAV master, per-sentence WAV/ASR receipts, manifest, transcript and diff report. Machine-readable evidence is in [the 2026-12-29 run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
 
 Technical source/turn integrity, persistent-session transport, target WPM, no-clipping and per-turn ASR checks are recorded. Audible timbre stability, stress/pronunciation and literary delivery remain **UNKNOWN pending human listening**. Do not scale to the whole book until the user listens to the candidate and accepts the sound.
+
+
+## User review — 2026-12-29: Rubber Band candidate rejected
+
+The user listened to the delivered `zigomaro/hippel-rubberband-02-20261229` candidate and rejected it. Reported issues:
+- joins sound rough;
+- there are too many joins because the pilot used 16 sentence-sized audio turns, including boundaries after very short passages;
+- the assembled audio has an echo/doubled-audio impression;
+- post-generation Rubber Band time-stretching was not authorized.
+
+The consistent Algenib voice across turns was a positive result. The persistent Live session achieved the desired voice continuity. Preserve that architecture, but do not reuse the processed output or treat this candidate as accepted.
+
+**Important process failure:** the assistant did not actually audition the full audio before delivery. It relied on WPM measurements and ASR, which cannot reveal rough edits, phase/echo artifacts or subjective timbre defects. This must not be repeated. Never claim that human listening has been performed unless it actually has. ASR is a text-fidelity diagnostic only, not an acoustic listening substitute.
+
+The echo's exact cause is **UNKNOWN**. The unauthorized Rubber Band time-stretch is a plausible contributor to an echo/phase/chorus-like impression; the very frequent sentence-level boundaries can also make the montage sound fragmented. Do not claim either cause as proven. Inspect the raw, pre-Rubber-Band per-turn PCM and the per-turn event/buffer accounting before the next generation.
+
+## Corrected next experiment requirements
+
+1. Keep one persistent Gemini Live session and fixed Algenib voice/system instruction for the complete §2 test. Sequential text turns must remain inside that same session.
+2. Build approximately 45–60 second logical chunks, composed of multiple whole adjacent sentences. Prefer natural paragraph or semantic transitions. For this 422-word section, expect a small number of chunks, not 16. A complete paragraph may be kept together when it fits; a paragraph may be grouped with its neighbour when that makes a more natural narration unit. Avoid cuts after only a few words.
+3. Do not apply Rubber Band, time-stretching, speed changes, pitch/formant processing, normalization, limiting, denoising or other mastering. Preserve the native model PCM. Lossless container/codec conversion only (e.g. WAV to FLAC); MP3 encoding is only a delivery derivative, not an audio-quality repair.
+4. Save each native turn as a separate WAV and record its exact source-text hash, source offsets, sample count, duration and PCM hash. Advance to the next text only after `turn_complete` and after all audio events for that response have been drained and committed. Ensure there is exactly one owner for each audio payload; do not append a response buffer twice.
+5. Assemble by ordered, non-overlapping PCM concatenation only. Verify each segment's start/end sample and the assembled file's total sample count against the sum of segment sample counts plus explicitly inserted silence. No buffer reuse, repeated payload append, cross-fade or overlap. Record every join's source boundary and silence length.
+6. Investigate echo specifically: compare a raw single-turn WAV against the same turn inside the master; verify no source audio segment or audio event sequence is duplicated; inspect waveform/spectrogram and inter-channel content (if any); use independent ASR for content, but do not use ASR as echo detection.
+7. Do not deliver a candidate until it has passed technical boundary checks and a real acoustic listening review. The previous workflow did not provide the assistant a reliable direct playback/audition path; do not pretend otherwise. If that path is unavailable, state the limitation and keep the result unaccepted until a valid listening review is supplied.
+
+The rejected candidate and user's feedback are recorded in [the run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
