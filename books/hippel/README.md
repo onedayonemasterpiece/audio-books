@@ -12,22 +12,28 @@ This branch holds the audiobook production experiment for Theodor Gottlieb von H
 - Pilot section: § 2, «Семья» (422 whitespace-delimited words / 8 paragraphs).
 - Only approved excerpts are embedded in a run. Do not copy the full translation or source scans into this repository.
 
-## Current pilot result — 2026-12-29
+## Current best pilot — 2026-12-29
 
-Two consecutive complete paragraphs (1–2; 121 words) were generated with Algenib in one persistent Google Gemini Live session and assembled as native PCM. The paragraph boundary has a measured 500 ms acoustic pause. The final MP3 fully decodes and passes independent Google Live transcription (gemini-3.5-transcribe-live): 121 expected / 121 recognized words, similarity 0.9835, final ten words contiguous, final word «порядку».
+Two consecutive complete paragraphs (1–2; 121 words) were generated as **one text turn** in one persistent Google Gemini Live session with Algenib. This removed turn-to-turn pacing drift and avoided a stitched join. The native internal paragraph pause was measured in the PCM at approximately 700 ms (35.59–36.29 s at -48 dBFS).
 
-**Disposition: technical pass with pacing review; not accepted as final master.** Turn 1 measured 120.77 WPM (slightly above the 120-WPM review ceiling); turn 2 measured 112.90 WPM. ASR produced two unresolved pronunciation ambiguities («придревнейших» → «предревнейших», «Розентали» → «резентали»). Human audition for echo/doubled audio, timbre continuity and natural joins has not been recorded. No post-generation tempo changes were applied.
+The resulting MP3 is 64.00 s at 113.44 WPM. It passed ffprobe and full FFmpeg decode. Independent transcription of the final MP3 through Google Live (gemini-3.5-transcribe-live) recovered 121/121 words with 0.9917 sequence similarity; the final ten words are contiguous and the last word «порядку» is present. The only lexical ASR difference is «древнейших-придревнейших» → «древнейших-предревнейших». The surname «Розентали» was recognized correctly in this run.
 
-See the [machine-readable run receipt](runs/2026-12-29-two-paragraph-native-live-qa.json) and [two-paragraph restore context](docs/RESTORE_CONTEXT_2026-12-29_TWO_PARAGRAPH.md). The private [Kaggle audio and QA dataset](https://www.kaggle.com/datasets/zigomaro/hippel-two-para-algenib-20261229) is now published with status ready; the authenticated file-list read-back confirmed the MP3, FLAC, WAV master, both native turn WAVs and all evidence files. The dataset remains private.
+<badge color="success">Machine checks passed</badge>
+
+**Disposition: preferred machine-verified candidate; not yet accepted as final master.** Human audition for echo/doubled speech, timbre continuity, the naturalness of the internal pause and pronunciation remains outstanding. Do not start whole-book production before this and further paragraph-pair auditions are accepted.
+
+Primary listening file: [Private Kaggle dataset — Hippel §2, Algenib, one turn](https://www.kaggle.com/datasets/zigomaro/hippel-2para-algenib-one-turn). Open file algenib-section-02-two-paragraphs.mp3. Dataset status is ready; authenticated read-back confirmed 11 files including the MP3 and QA evidence. The dataset remains private. Lossless WAV/FLAC masters remain in the DevCoveer run workspace because the larger Kaggle package exceeded its upload disk quota.
+
+See the [one-turn machine-readable run receipt](runs/2026-12-29-two-paragraph-one-turn-native-live-qa.json) and [latest one-turn restore context](docs/RESTORE_CONTEXT_2026-12-29_ONE_TURN.md). The earlier split-turn comparison remains archived at [run receipt](runs/2026-12-29-two-paragraph-native-live-qa.json) and [private Kaggle dataset](https://www.kaggle.com/datasets/zigomaro/hippel-two-para-algenib-20261229); it was not selected because the first paragraph was slightly too fast.
 
 ## Production and editorial authority
 
 For the current process, use these documents in order:
 
-1. [Production workflow](docs/PRODUCTION_WORKFLOW.md) — mandatory source freeze, persistent Live, chunking, pause, assembly, final-MP3 decode, independent Google Live ASR, human listening and rework gates.
+1. [Production workflow](docs/PRODUCTION_WORKFLOW.md) — mandatory source freeze, persistent Live, semantic chunking, pause, assembly, final-MP3 decode, independent Google Live ASR, human listening and rework gates.
 2. [Editorial consistency ledger](editorial/CONSISTENCY_LEDGER.md) — approved spellings, cases, agreement, stress, proper names and open editorial questions. Current coverage is paragraphs 1–2 only.
 3. [Quality criteria](docs/QUALITY_CRITERIA.md) — scored linguistic, narrator, acoustic, transcript and release criteria.
-4. [Latest restore context](docs/RESTORE_CONTEXT_2026-12-29_TWO_PARAGRAPH.md) — exact latest run state, hashes and outstanding actions.
+4. [Latest restore context](docs/RESTORE_CONTEXT_2026-12-29_ONE_TURN.md) — exact latest run state, hashes and outstanding actions.
 
 The production workflow supersedes older experimental instructions where they conflict. In particular:
 - use whole paragraphs / adjacent semantic groups in one persistent Algenib Live session, not a new connection per fragment or one turn per sentence;
@@ -47,4 +53,4 @@ Canonical Google provider keys remain in the managed Vault-backed authority path
 
 ## Historical and rejected experiments
 
-Several earlier attempts exposed important failure modes: one long request accelerated near the end; separate sessions changed timbre; sentence-level segmentation created excessive joins; and a Rubber Band candidate was rejected by the owner (the post-generation processing had not been authorized). Preserve their receipts for learning, but do not use those candidates as the production baseline. The [production workflow](docs/PRODUCTION_WORKFLOW.md) records the lessons and current mandatory controls.
+Several earlier attempts exposed important failure modes: one long request accelerated near the end; separate sessions changed timbre; sentence-level segmentation created excessive joins; two separate paragraph turns had materially different pace; and a Rubber Band candidate was rejected by the owner (the post-generation processing had not been authorized). Preserve their receipts for learning, but do not use those candidates as the production baseline. The [production workflow](docs/PRODUCTION_WORKFLOW.md) records the lessons and current mandatory controls.
