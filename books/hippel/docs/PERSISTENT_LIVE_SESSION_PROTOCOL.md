@@ -62,3 +62,38 @@ A run receipt must record:
 ## Current limitations
 
 This protocol has not yet passed the §2 acceptance gate. In particular, a persistent multi-turn session must still be demonstrated end-to-end, pacing must be measured turn by turn, transcription alignment must be audited, and a human must listen to the complete sample. Do not scale to the whole book until this small pilot passes.
+
+
+## §2 experiment results — 2026-12-29
+
+### Persistent connection proved; prompt-only pacing rejected
+
+The 2026-12-29 pilot used one guarded `audiobooks` lease, one `live_interaction.provider.run` task and one Gemini Live transport for all 16 source-sentence turns. Voice Algenib and narrator system instruction were set once. There was one observed resumption checkpoint and no Live reconnection. Each turn's PCM/WAV and receipt were written on `turn_complete` before the next text was sent.
+
+This confirms the intended dialogue pattern: a sequence of text turns inside one persistent Live session, rather than a new connection per sentence. The previous five independently generated chunks had unnecessarily reset the Live connection and could re-establish timbre differently at each chunk.
+
+However, continuous connection plus instructions alone did not hold tempo. The 16 native sentence rates ranged from 87.27 to 144.20 WPM; the last turn was 31.6% faster than the first. Short-prompt WPM feedback was therefore measured as **FAIL**. Do not rely on wording such as “keep the same pace” as a deterministic speed control.
+
+### Pitch-preserving tempo-control candidate
+
+An experimental candidate was produced from the 16 complete native sentence WAVs. The source text, turn order and voice were not changed or re-synthesised. FFmpeg Rubber Band was applied independently per sentence:
+
+`rubberband=tempo=<target/measured WPM>:formant=preserved:pitchq=quality:transients=mixed:smoothing=on`
+
+A soft post-filter peak guard (`alimiter=limit=0.95:attack=5:release=50:level=disabled`) suppresses time-stretch overshoot without automatic level gain. Each processed sentence measures 103.0 WPM; the assembled master duration is 250.535 seconds (4:10.535). No clipped PCM samples were found. Same-paragraph pauses target 280 ms and paragraph-boundary pauses 500 ms; native boundary silence is retained and only the missing pause is inserted. No cross-fades are used.
+
+This is a technical candidate, not an accepted master. Formant-preserving settings are intended to limit timbre change, but they do not prove the absence of audible artifacts. Human listening is still required.
+
+### Independent transcription verification
+
+A separate guarded Gemini Live input-audio transcription was run once per final processed sentence WAV: 16/16 completed. The normalized expected/recognized token totals both equal 419; ordered sequence similarity is 98.57%. No complete sentence repeat or reordering was found. Reported differences include hyphen/compound segmentation, two morphology/lexeme confusions, the proper name “Розенталей”, “Слова Божия”, “готками”, and the idiom “вкривь-вкось”.
+
+The independent ASR omitted “за” in turn 13 on both the processed WAV and the raw pre-time-stretch WAV, whereas the generation session's own output transcription for that turn contains “Из-за”. This is an ASR uncertainty, not a confirmed omission. Resolve by listening.
+
+A single continuous ASR pass over the entire 4:10 master exceeded the guarded lease window. Per-sentence independent passes are the verified method for this pilot. They are separate ASR sessions, not a different external model: the same registered Gemini Live model performs input transcription through a new guarded run per sentence.
+
+### Durable output and current acceptance
+
+The private Kaggle dataset `zigomaro/hippel-rubberband-02-20261229` is read-back `ready` and contains the MP3/FLAC/WAV master, per-sentence WAV/ASR receipts, manifest, transcript and diff report. Machine-readable evidence is in [the 2026-12-29 run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
+
+Technical source/turn integrity, persistent-session transport, target WPM, no-clipping and per-turn ASR checks are recorded. Audible timbre stability, stress/pronunciation and literary delivery remain **UNKNOWN pending human listening**. Do not scale to the whole book until the user listens to the candidate and accepts the sound.
