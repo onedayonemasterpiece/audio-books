@@ -1,6 +1,6 @@
 # Persistent Gemini Live session protocol for audiobook narration
 
-**Status:** implementation experiment in progress (2026-12-29). This protocol is the intended production direction; it is not a release approval.
+**Status:** §2 persistent session and tempo-controlled candidate generated (2026-12-29); human listening still pending. This protocol is the production direction, not a release approval.
 **Target:** Hippel audiobook, branch `book/hippel`.
 **Pilot:** §2 «Семья», 422 words, 8 paragraphs.
 **Source of truth:** `onedayonemasterpiece/idea-hub`, commit `dfd7a398b7518034274cb3a370b4afd9bf9a2c4f`, blob `ef7a70a9d4feec705f984fcb3ec89f888de2ed55`.
@@ -15,7 +15,7 @@ The shared `live_interaction.provider.run` transport already accepts multiple se
 
 1. Start one `run_guarded(consumer="audiobooks")` lease for the complete pilot block. Run one shared provider task (`live_interaction.provider.run`) behind it.
 2. Send one initial `start` message. Set model, voice (Algenib), narrator system instruction, output transcription and context-window compression once. Do not change voice or narrator instructions between paragraph turns.
-3. Group whole source paragraphs into bounded text turns. Never split inside a sentence or paragraph. The group size must be small enough that each generated audio turn does not develop the known late-turn acceleration; start with 55–105 words and tune from measured WPM, not intuition.
+3. Group complete source sentences into bounded text turns. Never split inside a sentence. A sentence may be a short turn (the §2 pilot used 16 turns of 11–51 words). Keep the Live session persistent across these turns; use sentence boundaries for pacing measurement and precise ASR alignment.
 4. Send the first text only after provider event `ready`. Stamp `queued_at` at actual dispatch time. The shared sender drops inputs when no WebSocket is ready and fences inputs whose timestamp predates a reconnect; omitting `queued_at` causes a zero timestamp and can result in a silent drop.
 5. After each provider `turn_complete`, finalize that turn's PCM and output transcription, then enqueue exactly the next text. Never enqueue the next audio text before the previous turn has completed. After the last `turn_complete`, send `stop` and let `run_guarded` release the single lease.
 6. If the provider emits `go_away` or `reconnecting`, pause the input gate. Resume dispatch only after `resumed`; stamp the message timestamp after that event. Retain the same logical session through the provider's session-resumption checkpoint. If an input is explicitly reported as dropped, do not silently mark the turn complete; record the exact turn as unresolved and recover it only after confirming the prior turn was not spoken.
@@ -35,7 +35,7 @@ The shared `live_interaction.provider.run` transport already accepts multiple se
 For every turn retain the exact source text, provider output transcription, PCM/WAV, duration, and SHA-256.
 - Compare the provider output transcription with that turn's source text; this is a diagnostic only, not proof of what was actually spoken.
 - Run a separate ASR pass over the final stitched WAV and retain word-level or segment timestamps where supported. Align its transcript against the source in order, and inspect every mismatch near a turn boundary. Do not treat ASR errors as confirmed spoken errors without listening.
-- The current shared provider's output transcription is available in-session. A separate Gemini transcription model is not yet demonstrated under the `audiobooks` resource admission. Do not call an unregistered model or bypass `run_guarded`; obtain model-specific registration and numeric quota policy before using it.
+- The shared provider's output transcription is available in-session. A separate input-audio transcription pass has now been demonstrated using `gemini-3.8-live` in short, separate guarded `audiobooks` sessions (one per sentence). This is independent of the generation session but is the same model family, not a different ASR model. The long whole-master ASR call exceeded the lease window; per-sentence ASR completed 16/16. Do not bypass `run_guarded` or call unregistered models.
 - Estimate the native trailing silence of turn N and leading silence of turn N+1 from PCM. Retain both. Add only the additional silence required to meet a 400–600 ms audible paragraph gap. Never use overlapping cross-fades or a fixed pause that truncates either native boundary.
 - Keep the raw turns and the assembled WAV/FLAC/MP3. Record the exact joining method and inserted silence per boundary.
 - Acceptance requires no missing/repeated words, no cut phoneme, no unintended overlap, a natural pause, and a completed human listening review. API success or ASR similarity alone is not acceptance.
