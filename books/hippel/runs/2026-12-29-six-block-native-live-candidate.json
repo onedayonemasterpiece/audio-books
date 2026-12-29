@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "title": "Hippel §2 Algenib six-block native Live candidate",
+  "status": "EXPERIMENTAL_CANDIDATE_NOT_ACCEPTED",
+  "generated_at_utc": "2026-12-29T16:46:34.452199Z",
+  "project": {
+    "repository": "onedayonemasterpiece/audio-books",
+    "branch": "book/hippel"
+  },
+  "source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section": "§ 2. Семья",
+    "stress_marked_sha256": "83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86",
+    "words": 422,
+    "paragraphs": 8,
+    "sentences": 16
+  },
+  "generation": {
+    "task_run_id": "3ef8b0b2-157c-44a8-aafe-80f2ec07a79f",
+    "model": "gemini-3.8-live",
+    "voice_configuration_sent": "Algenib",
+    "resource_control_consumer": "audiobooks",
+    "admission_ready": true,
+    "transport": "live_interaction.provider.run",
+    "transport_version": "0.4.0-rc.17",
+    "transport_source_sha256": "404b013a66546a1020f3a547fd978c89571be53e",
+    "resource_control_sdk_version": "0.1.14",
+    "architecture": "one run_guarded lease; one Live provider task; one persistent WebSocket; six sequential paragraph-aligned text turns; voice and system instruction set once",
+    "reconnect_events": 0,
+    "resumption_checkpoints": 1,
+    "telemetry_note": "ready/resumed event voice is hard-coded as Aoede in provider source (sha c211e6ca2555a5ff78c221d19301408755ec81a217530b4a5bcb1e1f48495e5a). The provider generation config uses configuration.get('voice','Aoede') to set speechConfig; runner start config sets voice=Algenib. The ready voice field is therefore unreliable telemetry, not evidence of actual acoustic voice."
+  },
+  "chunks": [
+    {
+      "turn": 1,
+      "paragraphs": [
+        1
+      ],
+      "words": 66,
+      "duration_seconds": 39.95,
+      "wpm": 99.12,
+      "source_sha256": "eca6ce2f94cb6e3759d4c2577902668aa3fe09540f78a590c4f708a7a8678070",
+      "wav_bytes": 1917644,
+      "wav_sha256": "71b3b9cf6e2b302d337c15ede1ca5d410a957ac43925d64ac0002620026c1901",
+      "start_sample": 0,
+      "end_sample": 958800
+    },
+    {
+      "turn": 2,
+      "paragraphs": [
+        2
+      ],
+      "words": 55,
+      "duration_seconds": 30.95,
+      "wpm": 106.62,
+      "source_sha256": "e71ffcb26106803f44d44eceb9576874a76d647dea52a60db7d2f0ea5fe6e545",
+      "wav_bytes": 1485646,
+      "wav_sha256": "d451d865d31cfeab48ecf3d82a859b8a684f177f51cd768edf0bad73bc62e928",
+      "start_sample": 966000,
+      "end_sample": 1708801
+    },
+    {
+      "turn": 3,
+      "paragraphs": [
+        3
+      ],
+      "words": 63,
+      "duration_seconds": 32.99,
+      "wpm": 114.58,
+      "source_sha256": "945beda0e0e6441bd5c02b931b108f76fc6284952a28553628f2a2f1c37d789c",
+      "wav_bytes": 1583564,
+      "wav_sha256": "41816b233a9f6aaae2dbd9a5bbbde7d01824471bfca118190852aca692aa9060",
+      "start_sample": 1714321,
+      "end_sample": 2506081,
+      "transcript_similarity": 0.9375,
+      "transcript_warning": "same-session transcript starts with a repeated clause fragment; it is not proof of duplicate audio"
+    },
+    {
+      "turn": 4,
+      "paragraphs": [
+        4,
+        5
+      ],
+      "words": 99,
+      "duration_seconds": 49.52,
+      "wpm": 119.95,
+      "source_sha256": "c964de5cf8307120b84e580679b0fcdb743e55e90ad92f569a98dcf940a551ec",
+      "wav_bytes": 2377004,
+      "wav_sha256": "5aaf0fefb7fc55f3b697083ef6af0e8e060bf28607fc671e1c0378d89766b162",
+      "start_sample": 2508481,
+      "end_sample": 3696961
+    },
+    {
+      "turn": 5,
+      "paragraphs": [
+        6,
+        7
+      ],
+      "words": 76,
+      "duration_seconds": 38.78,
+      "wpm": 117.59,
+      "source_sha256": "91742711507e63332775a9e1702ee92d74fca57f1c7e2fac5b3186a5de2a0eae",
+      "wav_bytes": 1861484,
+      "wav_sha256": "fcbc3e7beebc86fb0c76ed67d92d29531a829b1defbefc7ec4b0c7f38d2baca1",
+      "start_sample": 3701281,
+      "end_sample": 4632001
+    },
+    {
+      "turn": 6,
+      "paragraphs": [
+        8
+      ],
+      "words": 63,
+      "duration_seconds": 26.55,
+      "wpm": 142.37,
+      "source_sha256": "ee827882cef17192df41bbdd93ad213d1a6ef70ffa398ce6aa77d339479f8975",
+      "wav_bytes": 1274446,
+      "wav_sha256": "ab96195789bc2340f36a3a3c3ff4681942e5d072857d85f43c4ca48c5b013012",
+      "start_sample": 4637041,
+      "end_sample": 5274242
+    }
+  ],
+  "pacing": {
+    "target_wpm": "110-115",
+    "per_turn_wpm": [
+      99.12,
+      106.62,
+      114.58,
+      119.95,
+      117.59,
+      142.37
+    ],
+    "median_wpm": 116.09,
+    "first_turn_wpm": 99.12,
+    "last_turn_wpm": 142.37,
+    "final_vs_first_change_percent": 43.63,
+    "decision": "FAIL; final turn accelerates materially"
+  },
+  "transcription": {
+    "type": "same-session output transcription only",
+    "whole_text_similarity": 0.9905,
+    "per_turn_similarity": [
+      1,
+      1,
+      0.9375,
+      1,
+      1,
+      1
+    ],
+    "independent_asr": "not completed for this six-block run",
+    "limitations": "Transcript is diagnostic and cannot establish exact acoustic wording, stress, echo or absence of duplicated speech."
+  },
+  "pcm_assembly": {
+    "method": "ordered native PCM concatenation with documented zero-silence only at paragraph boundaries",
+    "master_pcm_bytes": 10548484,
+    "master_pcm_sha256": "c8652b2c0f0987fe53799028731296c3a1d6e04cdda13afbb2ade6ec24417715",
+    "reconstructed_pcm_equals_master": true,
+    "exact_duplicate_one_second_windows_between_turns": [],
+    "inserted_silence_ms_after_turn": {
+      "1": 300,
+      "2": 230,
+      "3": 100,
+      "4": 180,
+      "5": 210
+    },
+    "time_stretch": false,
+    "rubber_band": false,
+    "normalization": false,
+    "limiter": false,
+    "denoising": false,
+    "compression": false,
+    "crossfade": false,
+    "limitation": "PCM byte-exact reconstruction verifies assembly and sample ordering. It does not rule out audible echo/phase doubling inside the generated speech. Provider audio-event payload count/hash trace was not recorded in this run."
+  },
+  "outputs": {
+    "wav": {
+      "file": "algenib-section-02-persistent-session.wav",
+      "bytes": 10548528,
+      "sha256": "6d4cdb4c72fc8c15583089f03e128ac375871229367f43e59ea41846184199ab"
+    },
+    "flac": {
+      "file": "algenib-section-02-persistent-session.flac",
+      "bytes": 6362680,
+      "sha256": "870b5012b26d6f20411efe45a574667c45d14fe19dcaab9446be2fcbaf96c5a9"
+    },
+    "mp3": {
+      "file": "algenib-section-02-persistent-session.mp3",
+      "bytes": 4396844,
+      "sha256": "c73ed773a51079c83f8c2ba55773fa1572e80a35804e1d1958d6200e3cf3a36e"
+    }
+  },
+  "kaggle": {
+    "dataset_id": "zigomaro/hippel-section-02-algenib-live-six-block-20261229",
+    "url": "https://www.kaggle.com/datasets/zigomaro/hippel-section-02-algenib-live-six-block-20261229",
+    "visibility": "private",
+    "created_at_utc": "2026-12-29T18:55:20Z",
+    "readback": "dataset listing and files readback succeeded",
+    "file_count": 14
+  },
+  "acceptance": {
+    "accepted": false,
+    "human_full_file_audition": "not performed by assistant",
+    "audible_echo_status": "UNKNOWN",
+    "pacing": "FAIL",
+    "reason": "Final turn at 142.37 WPM; turn 3 same-session transcript anomaly; no full auditory review.",
+    "next_step": "Fix generation-time pacing on the final block and add provider audio-event payload accounting; do not time-stretch or otherwise alter the generated audio after the fact."
+  }
+}
