@@ -485,3 +485,25 @@ Assistant process failure: the assistant did not actually audition the full outp
 7. Do not deliver a candidate until it has passed technical boundary checks and a real acoustic listening review. The previous workflow did not provide the assistant a reliable direct playback/audition path; do not pretend otherwise. If that path is unavailable, state the limitation and keep the result unaccepted pending actual listening.
 
 The rejected candidate and feedback are in [the run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json), and the detailed process is in [the persistent Live protocol](PERSISTENT_LIVE_SESSION_PROTOCOL.md).
+
+
+## 19. Concrete next §2 pilot chunk map — 2026-12-29
+
+The next generation has **not** been launched yet. The exact source is pinned by SHA-256 `83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86`. Its 16 sentences (422 words) have been grouped into six complete-paragraph blocks. This gives five joins instead of fifteen; no sentence or paragraph is split:
+
+| Block | Paragraphs | Words | Estimated duration at 105 WPM |
+|---|---:|---:|---:|
+| 1 | 1 | 66 | 37.7 s |
+| 2 | 2 | 55 | 31.4 s |
+| 3 | 3 | 63 | 36.0 s |
+| 4 | 4–5 | 99 | 56.6 s |
+| 5 | 6–7 | 76 | 43.4 s |
+| 6 | 8 | 63 | 36.0 s |
+
+Exact text, character offsets, paragraph membership and per-block hashes: [next-pilot-chunk-map.json](../runs/2026-12-29-next-pilot-chunk-map.json). These durations are estimates only. Preserve native Live PCM; do not time-stretch or alter post-generation speed. Use the same persistent Algenib Live session for all six turns.
+
+### Echo investigation
+
+Code inspection: the shared provider iterates the server response's audio inline-data parts and emits one `audio` event per part. The prior observer decoded each event once and appended each payload once to the active turn buffer. The master builder appended each completed turn's PCM once in order, without cross-fades or overlapping samples. This rules out an explicit duplicate append in the inspected host-side assembly code, but does not establish the subjective echo's cause. Rubber Band/time-stretch remains a possible source of phase/temporal artifacts, not a proven cause.
+
+The next runner must record per turn: audio event count, each payload's byte count and hash, concatenated PCM sample count/hash, turn-complete event count, exact source mapping and final master sample offsets. Verify that every turn's PCM appears exactly once in the master and that sample count equals the sum of turns plus deliberate pauses. No output file will be represented as listened to unless a genuine audition was performed.
