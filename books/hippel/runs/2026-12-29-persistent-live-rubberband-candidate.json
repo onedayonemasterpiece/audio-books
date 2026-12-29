@@ -1,0 +1,177 @@
+{
+  "title": "Hippel §2 Algenib persistent Live session + pitch-preserving tempo-controlled candidate",
+  "date": "2026-12-29",
+  "status": "candidate_not_accepted",
+  "project": {
+    "repository": "onedayonemasterpiece/audio-books",
+    "branch": "book/hippel"
+  },
+  "source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "stress_marked_sha256": "83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86",
+    "whitespace_words": 422,
+    "paragraphs": 8,
+    "sentences": 16
+  },
+  "generation": {
+    "model": "gemini-3.8-live",
+    "voice": "Algenib",
+    "task_run_id": "6d7a2435-a817-4cac-bb3d-3c9e39f1eecd",
+    "guarded_consumer": "audiobooks",
+    "shared_provider": "live_interaction.provider.run",
+    "shared_provider_version": "0.4.0-rc.17",
+    "shared_provider_source_sha": "404b013a66546a1020f3a547fd978c89571be53e",
+    "resource_control_sdk": "0.1.14",
+    "sessions": 1,
+    "live_connections_reconnected": false,
+    "resumption_checkpoints_observed": 1,
+    "sequential_text_turns": 16,
+    "voice_and_system_instruction_set_once": true,
+    "per_turn_pcm_and_receipt_saved_at_turn_complete": true
+  },
+  "pacing_experiments": {
+    "prompt_only_adaptive_control": {
+      "result": "fail",
+      "native_sentence_wpm": [
+        96.34,
+        121.85,
+        87.27,
+        103.31,
+        98.82,
+        105.43,
+        112.48,
+        90.91,
+        112.5,
+        131.48,
+        102.71,
+        118.11,
+        117.04,
+        121.52,
+        144.2,
+        126.76
+      ],
+      "first_turn_wpm": 96.34,
+      "last_turn_wpm": 126.76,
+      "last_vs_first_percent": 31.6,
+      "conclusion": "Short-phrase WPM feedback in the next prompt did not reliably control model pacing."
+    },
+    "rubberband_candidate": {
+      "result": "technical_candidate",
+      "target_wpm": 103,
+      "achieved_wpm_min": 103,
+      "achieved_wpm_max": 103,
+      "method": "FFmpeg Rubber Band per complete sentence, formant preserved, high pitch quality, mixed transients, smoothing on; soft limiter at 0.95 with 5 ms attack and 50 ms release, no auto level.",
+      "time_stretch_at_stitch_stage": false,
+      "resynthesis": false,
+      "source_text_or_sentence_order_changed": false,
+      "total_duration_seconds": 250.535,
+      "clipped_samples": 0,
+      "within_paragraph_gap_target_ms": 280,
+      "paragraph_boundary_gap_target_ms": 500,
+      "crossfade": false
+    }
+  },
+  "independent_asr": {
+    "status": "complete",
+    "model": "gemini-3.8-live",
+    "method": "one short guarded input-audio transcription session per final processed sentence WAV; separate from the generation Live session",
+    "successful_sentence_receipts": 16,
+    "total_sentence_receipts": 16,
+    "expected_normalized_words": 419,
+    "transcribed_normalized_words": 419,
+    "ordered_sequence_similarity": 0.9857,
+    "full_master_single_session_asr": "not_completed; the long audio verification stream exceeded the guarded lease window",
+    "word_level_differences": [
+      {
+        "turn": 1,
+        "expected": "древнейших-придревнейших",
+        "asr": "древнейших, предревнейших",
+        "classification": "hyphen/compound segmentation or ASR confusion"
+      },
+      {
+        "turn": 2,
+        "expected": "Считало",
+        "asr": "Считала",
+        "classification": "ASR lexical uncertainty"
+      },
+      {
+        "turn": 6,
+        "expected": "Розенталей",
+        "asr": "Розенталий",
+        "classification": "proper-name ASR uncertainty"
+      },
+      {
+        "turn": 7,
+        "expected": "Слова Божия",
+        "asr": "слова Божьего",
+        "classification": "ASR lexical uncertainty"
+      },
+      {
+        "turn": 11,
+        "expected": "готками",
+        "asr": "годками",
+        "classification": "ASR phonetic confusion"
+      },
+      {
+        "turn": 13,
+        "expected": "Из-за",
+        "asr": "Из",
+        "classification": "independent ASR omission; same-session generation output transcription includes «Из-за», and raw pre-stretch audio ASR made the same omission; listening still required"
+      },
+      {
+        "turn": 15,
+        "expected": "вкривь-вкось",
+        "asr": "вкривь и вкось",
+        "classification": "compound segmentation by ASR"
+      }
+    ],
+    "boundary_findings": "No repeated whole sentence or reordered turn found in the 16 per-sentence ASR receipts. ASR differences remain diagnostic until heard."
+  },
+  "outputs": {
+    "private_kaggle_dataset": "zigomaro/hippel-rubberband-02-20261229",
+    "dataset_url": "https://www.kaggle.com/datasets/zigomaro/hippel-rubberband-02-20261229",
+    "dataset_status_readback": "ready",
+    "files_readback_includes": [
+      "algenib-section-02-rubberband-controlled.mp3",
+      "algenib-section-02-rubberband-controlled.flac",
+      "algenib-section-02-rubberband-controlled.wav",
+      "manifest.json",
+      "independent-asr-summary.json",
+      "independent-asr-transcript.txt",
+      "independent-asr-word-diffs.json",
+      "sentence-turns.zip"
+    ],
+    "mp3": {
+      "file": "algenib-section-02-rubberband-controlled.mp3",
+      "bytes": 5012204,
+      "sha256": "efebd4fe48a540b77d6ae9897dfef33512d589f600b365d43a8c4cf08fd87976"
+    },
+    "flac": {
+      "file": "algenib-section-02-rubberband-controlled.flac",
+      "bytes": 7333290,
+      "sha256": "f591eeb179369ff5ae04e172d62646bc8de2e2e1ab4d7a2b0fce1503a8718bf2"
+    },
+    "wav": {
+      "file": "algenib-section-02-rubberband-controlled.wav",
+      "bytes": 12025734,
+      "sha256": "ccb5ddaf565ba0054a67440c27139a399abc639ed1b53732132a3c77423cc17e"
+    }
+  },
+  "acceptance": {
+    "source_identity_and_coverage": "pass",
+    "single_persistent_live_session": "pass",
+    "fixed_voice_and_instruction_per_session": "pass",
+    "deterministic_target_pacing_after_processing": "pass",
+    "independent_asr_all_16_sentence_turns": "pass_with_lexical_uncertainties",
+    "no_missing_or_repeated_phrase_boundaries_by_asr": "pass_with_turn_13_asr_uncertainty",
+    "pcm_clipping": "pass_zero_clipped_samples",
+    "audible_timbre_stability": "unknown_pending_human_listening",
+    "stress_and_pronunciation_quality": "unknown_pending_human_listening",
+    "full_human_listening_review": "not_performed",
+    "accepted_for_full_book": false
+  },
+  "next_gate": "Listen to the complete MP3 and compare at least turn 1, 7, 13 and 15 plus all paragraph boundaries. Confirm timbre, prosody, stresses, consonant endings and transitions. Resolve the turn-13 «за» uncertainty. Only then mark §2 accepted and scale the exact pipeline to the next chapter."
+}
