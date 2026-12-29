@@ -129,3 +129,18 @@ A protected preflight completed, but it was run under the wrong Kaggle account a
 The cause was account routing: `events-bot*` project calls select `richss777`; `regional-knowledge-base` calls to the official `kaggle_cli` select `zigomaro`. The previous wrapper was executed through `events-bot-new` and explicitly required `KAGGLE_USERNAME=richss777`. Ordinary `run_tool` in the RKB project did not expose Kaggle credentials in process environment, so do not simply run the old wrapper there. A safe profile-correct execution path is still required.
 
  No Gemini request was made; no manifest, transcript, WAV, or FLAC exists. The remaining blocker is owner-authorized production admission in [ai-resource-control PR #37](https://github.com/onedayonemasterpiece/ai-resource-control/pull/37) and verified current numeric quotas for `gemini-live-1`. Never borrow another model's quotas or bypass the guarded SDK with a raw provider key.
+
+
+## §2 persistent Live and tempo-controlled candidate — 2026-12-29
+
+The prior five independent generations each opened a new Live connection, which introduced speaker reinitialization between chunks. The corrected pipeline uses one guarded Live session, one provider task and one connection for 16 sequential complete-sentence turns. Voice Algenib and narrator instruction are set once. The shared provider's readiness gate and queued_at dispatch timestamp are mandatory; explicit input_dropped events fail the turn instead of being silently skipped.
+
+**Prompt-only pacing failed.** Native per-sentence rates ranged from 87.27 to 144.20 WPM; the final turn was 31.6% faster than the first. Per-turn prompt feedback was not reliable.
+
+**Tempo-controlled candidate created.** FFmpeg Rubber Band was applied independently to each sentence WAV with pitch/formant preservation; target 103 WPM measured on each complete sentence. A soft 0.95 peak guard removed time-stretch overshoot; master has zero clipped samples. The stitched candidate is 4:10.535. It retains source order and native boundary silence, with 280 ms same-paragraph and 500 ms paragraph-boundary targets.
+
+**Independent ASR:** all 16 final sentence WAVs were separately transcribed through short guarded Gemini Live input-audio transcription sessions. Normalized token totals are 419 expected / 419 transcribed and ordered sequence similarity is 98.57%. There are local ASR substitutions/compound segmentation uncertainties; turn 13's possible omission of «за» also appears on the raw pre-stretch ASR, while the generation session output transcript includes «Из-за». Resolve by listening, not by accepting the ASR word diff as fact. No complete sentence repeat or reordering was found.
+
+**Candidate status:** private Kaggle dataset [zigomaro/hippel-rubberband-02-20261229](https://www.kaggle.com/datasets/zigomaro/hippel-rubberband-02-20261229), read-back `ready`. Human listening is not yet performed; timbre, stress and literary delivery are therefore not accepted. Do not begin full-book rollout before listening review.
+
+See [persistent Live protocol](PERSISTENT_LIVE_SESSION_PROTOCOL.md), [restore context](RESTORE_CONTEXT.md#17-latest-verified-section-2-result--2026-12-29), and [machine-readable run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
