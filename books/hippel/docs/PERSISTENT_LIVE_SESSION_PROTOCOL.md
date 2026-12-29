@@ -116,7 +116,14 @@ The echo's exact cause is **UNKNOWN**. The unauthorized Rubber Band time-stretch
 ## Corrected next experiment requirements
 
 1. Keep one persistent Gemini Live session and fixed Algenib voice/system instruction for the complete §2 test. Sequential text turns must remain inside that same session.
-2. Build approximately 45–60 second logical chunks, composed of multiple whole adjacent sentences. Prefer natural paragraph or semantic transitions. For this 422-word section, expect a small number of chunks, not 16. A complete paragraph may be kept together when it fits; a paragraph may be grouped with its neighbour when that makes a more natural narration unit. Avoid cuts after only a few words.
+2. Use the pinned [six-block §2 chunk map](../runs/2026-12-29-next-pilot-chunk-map.json). All boundaries are complete paragraph boundaries, with six turns (five joins), no sentence/paragraph splitting:
+   - Paragraph 1 — 66 words, estimated 37.7 s at 105 WPM.
+   - Paragraph 2 — 55 words, estimated 31.4 s.
+   - Paragraph 3 — 63 words, estimated 36.0 s.
+   - Paragraphs 4–5 — 99 words, estimated 56.6 s.
+   - Paragraphs 6–7 — 76 words, estimated 43.4 s.
+   - Paragraph 8 — 63 words, estimated 36.0 s.
+   These are estimates only; native Live tempo is measured per completed block and must not be changed after generation.
 3. Do not apply Rubber Band, time-stretching, speed changes, pitch/formant processing, normalization, limiting, denoising or other mastering. Preserve the native model PCM. Lossless container/codec conversion only (e.g. WAV to FLAC); MP3 encoding is only a delivery derivative, not an audio-quality repair.
 4. Save each native turn as a separate WAV and record its exact source-text hash, source offsets, sample count, duration and PCM hash. Advance to the next text only after `turn_complete` and after all audio events for that response have been drained and committed. Ensure there is exactly one owner for each audio payload; do not append a response buffer twice.
 5. Assemble by ordered, non-overlapping PCM concatenation only. Verify each segment's start/end sample and the assembled file's total sample count against the sum of segment sample counts plus explicitly inserted silence. No buffer reuse, repeated payload append, cross-fade or overlap. Record every join's source boundary and silence length.
@@ -124,3 +131,9 @@ The echo's exact cause is **UNKNOWN**. The unauthorized Rubber Band time-stretch
 7. Do not deliver a candidate until it has passed technical boundary checks and a real acoustic listening review. The previous workflow did not provide the assistant a reliable direct playback/audition path; do not pretend otherwise. If that path is unavailable, state the limitation and keep the result unaccepted until a valid listening review is supplied.
 
 The rejected candidate and user's feedback are recorded in [the run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
+
+### Forensic note on the echo-like defect
+
+The shared provider parses each `modelTurn.parts[].inlineData` audio payload once and emits one ordered audio event per part. The previous pilot observer decoded each emitted event once and appended its bytes to the active turn buffer once. The assembly script then appended each finished turn PCM once, in source order, without cross-fades or overlapping samples. This rules out an explicit duplicate append or overlap in the inspected host-side assembly path; it does **not** prove the audible echo's cause. The rejected candidate also passed through per-sentence Rubber Band processing, which may have introduced phase/temporal artifacts, but this remains unproven.
+
+The next run must add durable counters per Live turn: number of audio events, sum of payload bytes, PCM sample count, hash of each payload and concatenated turn PCM, plus server event sequence numbers/timestamps where available. It must compare the exact native turn WAV bytes with the slice at its recorded sample offsets inside the master. This will detect an accidental duplicate, overlap or stale buffer even if it is not audible in a waveform summary.
