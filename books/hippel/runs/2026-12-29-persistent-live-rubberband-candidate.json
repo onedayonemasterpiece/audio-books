@@ -1,7 +1,7 @@
 {
   "title": "Hippel §2 Algenib persistent Live session + pitch-preserving tempo-controlled candidate",
   "date": "2026-12-29",
-  "status": "candidate_not_accepted",
+  "status": "rejected_by_user_after_listening",
   "project": {
     "repository": "onedayonemasterpiece/audio-books",
     "branch": "book/hippel"
@@ -59,7 +59,7 @@
       "conclusion": "Short-phrase WPM feedback in the next prompt did not reliably control model pacing."
     },
     "rubberband_candidate": {
-      "result": "technical_candidate",
+      "result": "rejected_by_user",
       "target_wpm": 103,
       "achieved_wpm_min": 103,
       "achieved_wpm_max": 103,
@@ -71,7 +71,9 @@
       "clipped_samples": 0,
       "within_paragraph_gap_target_ms": 280,
       "paragraph_boundary_gap_target_ms": 500,
-      "crossfade": false
+      "crossfade": false,
+      "authorized": false,
+      "rejection_reason": "User rejected after listening: rough and over-frequent joins, perceived echo/doubled audio, and unauthorized post-generation time-stretching."
     }
   },
   "independent_asr": {
@@ -168,10 +170,25 @@
     "independent_asr_all_16_sentence_turns": "pass_with_lexical_uncertainties",
     "no_missing_or_repeated_phrase_boundaries_by_asr": "pass_with_turn_13_asr_uncertainty",
     "pcm_clipping": "pass_zero_clipped_samples",
-    "audible_timbre_stability": "unknown_pending_human_listening",
+    "audible_timbre_stability": "user reports voice consistency across turns",
     "stress_and_pronunciation_quality": "unknown_pending_human_listening",
-    "full_human_listening_review": "not_performed",
-    "accepted_for_full_book": false
+    "full_human_listening_review": "user listened and rejected; assistant did not audition the candidate",
+    "accepted_for_full_book": false,
+    "final_candidate_status": "rejected_by_user"
   },
-  "next_gate": "Listen to the complete MP3 and compare at least turn 1, 7, 13 and 15 plus all paragraph boundaries. Confirm timbre, prosody, stresses, consonant endings and transitions. Resolve the turn-13 «за» uncertainty. Only then mark §2 accepted and scale the exact pipeline to the next chapter."
+  "next_gate": "Do not reuse the Rubber Band output. Next pilot must synthesize logical 45-60 second text blocks (whole sentences grouped at natural semantic/paragraph boundaries) inside one persistent Live session; retain native unprocessed PCM; assemble strictly sequentially with no overlap/crossfade; perform full acoustic QA before delivery. Investigate the perceived echo rather than assuming it is a join or ASR issue.",
+  "user_review": {
+    "date": "2026-12-29",
+    "result": "FAIL",
+    "feedback_verbatim_summary": [
+      "Audible joins are rough.",
+      "There are too many joins because the text was split after only a few words / sentence-sized turns.",
+      "Audio sounds echo-like, as if two audio signals were doubled or overlapped.",
+      "The assistant did not audition/listen to the full file before presenting it; this is a process failure."
+    ],
+    "unauthorized_processing": "The user did not authorize Rubber Band or any post-generation tempo alteration. The 103-WPM Rubber Band candidate is rejected and must not be used as the production basis.",
+    "positive_finding": "The single persistent Live session did achieve a consistent Algenib voice across turns.",
+    "acceptance": "rejected",
+    "accepted_for_full_book": false
+  }
 }
