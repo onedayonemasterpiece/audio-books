@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "run_id": "0debd5e5-9e94-478d-b6ba-d2204b998282",
+  "created_at_utc": "2026-12-29T22:34:50.998076Z",
+  "project": "Theodor Gottlieb von Hippel — Kreuz- und Querzüge des Ritters A bis Z",
+  "section": "§ 2. Семья",
+  "paragraph_range": [1, 2],
+  "disposition": "MACHINE_VERIFIED_CANDIDATE_PENDING_HUMAN_AUDITION",
+  "accepted_as_final_master": false,
+  "preferred_candidate": true,
+  "source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "full_section_stress_marked_sha256": "83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86",
+    "sample_script_sha256": "f58d045c328bb9661522ea059325c15f7b7d5b811ddbc580b23f0cdaa8768db3",
+    "word_count_whitespace_split": 121,
+    "paragraph_count": 2,
+    "textual_edit": "stress cue only: ева́нгели́ческо → евангели́ческо; no lexical change",
+    "editorial_ledger": "books/hippel/editorial/CONSISTENCY_LEDGER.md"
+  },
+  "generation": {
+    "provider": "Google Gemini Live",
+    "model": "gemini-3.8-live",
+    "voice_configured": "Algenib",
+    "voice_configuration_set_once": true,
+    "persistent_session": true,
+    "guarded_lease": true,
+    "provider_task_single": true,
+    "websocket_single": true,
+    "text_turns": 1,
+    "paragraphs_in_turn": 2,
+    "ready_seen": true,
+    "resumption_checkpoints": 1,
+    "reconnect_events": [],
+    "turn_complete_count": 1,
+    "generation_complete_count": 1,
+    "provider_audio_packets": 176,
+    "provider_pcm_bytes": 3072000,
+    "provider_event_trace_bytes": 33140,
+    "provider_event_trace_sha256": "0f7c75e0e3841390bc0ed0a381e886a9e3e911b502d8aef99a6a243032d1cfd7",
+    "note_on_ready_telemetry": "The shared transport ready telemetry labels voice Aoede due a known hardcoded field; the actual generation request configuration passed voice Algenib. The configured speech voice is authoritative."
+  },
+  "pacing": {
+    "target_wpm": "105-110",
+    "measured_wpm": 113.44,
+    "review_band_wpm": [90, 120],
+    "preferred_band_wpm": [100, 115],
+    "status": "PASS_WITHIN_PREFERRED_BAND",
+    "note": "The single Live turn contains both paragraphs; per-paragraph WPM is not independently measurable from this turn-level report."
+  },
+  "paragraph_pause": {
+    "method": "10 ms RMS scan over native PCM; no inserted pause, no edit",
+    "estimated_source_boundary_seconds": 34.909,
+    "measured_native_silence_start_seconds": 35.59,
+    "measured_native_silence_end_seconds": 36.29,
+    "measured_duration_ms": 700,
+    "rms_threshold_dbfs": -48,
+    "cross_check_threshold_minus_42_dbfs_ms": 720,
+    "verdict": "MEASURED_NATIVE_PAUSE",
+    "human_perceived_naturalness": "UNVERIFIED_PENDING_HUMAN_AUDITION"
+  },
+  "assembly": {
+    "method": "One native PCM generation turn contains both source paragraphs; no audio stitching or post-generation editing.",
+    "master_pcm_byte_equal_to_native_turn_pcm": true,
+    "master_pcm_bytes": 3072000,
+    "duplicate_exact_one_second_pcm_windows_within_turn": [],
+    "time_stretch": false,
+    "rubber_band": false,
+    "playback_rate_change": false,
+    "pitch_shift": false,
+    "normalization": false,
+    "limiter": false,
+    "denoising": false,
+    "compression": false,
+    "crossfade": false
+  },
+  "outputs": {
+    "mp3": {
+      "file": "algenib-section-02-two-paragraphs.mp3",
+      "bytes": 1281644,
+      "sha256": "9861912391170542ffe5b32741f347caf3b0185a7c4155aada49a510aa469ea1",
+      "duration_seconds": 64.0,
+      "codec": "mp3",
+      "sample_rate_hz": 24000,
+      "channels": 1
+    },
+    "wav": {
+      "file": "algenib-section-02-two-paragraphs.wav",
+      "bytes": 3072044,
+      "sha256": "bdb9cd77cb493c5f390921848298ee6f09dbfe6adc1a353524a82378da8d7099",
+      "storage": "DevCoveer run workspace; full lossless asset not included in compact Kaggle dataset due upload disk quota"
+    },
+    "flac": {
+      "file": "algenib-section-02-two-paragraphs.flac",
+      "bytes": 1899197,
+      "sha256": "271a89898a9be533d2d8f64b3de43859ea3888bb4035992fdf1bbebb30bca5ee",
+      "storage": "DevCoveer run workspace; full lossless asset not included in compact Kaggle dataset due upload disk quota"
+    }
+  },
+  "post_control": {
+    "ffprobe_pass": true,
+    "ffprobe_duration_seconds": 64.0,
+    "ffprobe_codec": "mp3",
+    "ffprobe_sample_rate_hz": 24000,
+    "ffprobe_channels": 1,
+    "ffmpeg_full_decode_xerror_pass": true,
+    "decoded_pcm_bytes": 2048000,
+    "decoded_duration_seconds": 64.0,
+    "duration_match": true,
+    "independent_google_live_asr": {
+      "model": "gemini-3.5-transcribe-live",
+      "input": "the final encoded MP3, decoded/resampled for provider audio input",
+      "expected_words": 121,
+      "transcribed_words": 121,
+      "normalized_sequence_similarity": 0.9917,
+      "final_ten_expected_words_recovered_contiguously": true,
+      "last_expected_word": "порядку",
+      "last_transcribed_word": "порядку",
+      "lexical_mismatches": [
+        {
+          "source": "древнейших-придревнейших",
+          "asr": "древнейших-предревнейших",
+          "classification": "likely ASR or pronunciation ambiguity; human confirmation required"
+        }
+      ],
+      "case_and_punctuation_differences": [
+        "Божьей/божьей",
+        "Новый/новый",
+        "Завета/завета",
+        "а также/A также due ASR punctuation"
+      ],
+      "omissions": [],
+      "insertions": [],
+      "reordered_phrases": []
+    },
+    "pcm_master_matches_native_turn": true,
+    "one_second_duplicate_scan": "pass"
+  },
+  "human_audition": {
+    "performed_by_assistant": false,
+    "performed_by_owner_or_reviewer": false,
+    "echo_or_doubled_audio": "UNVERIFIED",
+    "timbre_consistency": "UNVERIFIED",
+    "naturalness_of_internal_pause": "UNVERIFIED",
+    "pronunciation_of_rare_intensifier": "UNVERIFIED",
+    "required_before_final_acceptance": true
+  },
+  "publication": {
+    "private_kaggle_dataset": "PUBLISHED_VERIFIED",
+    "dataset_id": "zigomaro/hippel-2para-algenib-one-turn",
+    "dataset_url": "https://www.kaggle.com/datasets/zigomaro/hippel-2para-algenib-one-turn",
+    "profile": "zigomaro",
+    "project_route": "regional-knowledge-base",
+    "dataset_status": "ready",
+    "file_count_read_back": 11,
+    "read_back_verified": [
+      "algenib-section-02-two-paragraphs.mp3",
+      "source-stress-marked.txt",
+      "evidence/manifest.json",
+      "evidence/independent-google-live-asr.json",
+      "evidence/independent-google-live-asr.txt",
+      "evidence/mp3-verification.json",
+      "evidence/audio-postcontrol-audit.json",
+      "evidence/provider-events.jsonl"
+    ],
+    "note": "Full package with WAV and FLAC upload hit a disk quota error. A compact package with the MP3 and all text/JSON QA evidence was successfully uploaded; status ready and file-list read-back confirmed 11 files."
+  },
+  "runtime_artifacts": {
+    "project": "regional-knowledge-base",
+    "head": "2fe836d741b45c821fbc4ebca245c6e269e0855f",
+    "output_directory": ".devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/two-paragraphs-native-live-one-turn-20261229/Algenib/",
+    "manifest_sha256": "2044d4addcff5b9a31b2b174a7f7d752463865b3589148c2b1ac51adf54b42e7",
+    "mp3_verification_sha256": "8ceba8bb35086b7afdd8432858b907fab0e1a7c50cdb171e11845ec164dc631b",
+    "independent_asr_json_sha256": "0bd92e0c7034c02fe40299b0ec5361428bec2dc3666523a055da4ef28281078f",
+    "audio_postcontrol_audit_sha256": "8779dc93eeee618b7b9bda62b77a2f8272261f551065d34e7411665ed22d12f8"
+  },
+  "comparison_to_previous_attempts": [
+    {
+      "run_id": "08bafa89-0c04-49f5-846b-7c572983f8b1",
+      "description": "Two separate paragraph turns; turn rates 120.77 and 112.90 WPM; rejected for marginal first-turn overspeed and separate join.",
+      "dataset": "https://www.kaggle.com/datasets/zigomaro/hippel-two-para-algenib-20261229"
+    },
+    {
+      "run_id": "409156d0-46ef-4617-8fa3-512c624c7356",
+      "description": "Two separate paragraph turns with slower cue; 91.41 and 113.09 WPM, +23.72% drift; rejected for uneven pacing."
+    }
+  ],
+  "release_decision": "PREFERRED_MACHINE_VERIFIED_CANDIDATE; NOT_ACCEPTED_AS_FINAL_MASTER. The final MP3 is fully decoded and independently transcribed with its ending present. Pace is in preferred band and a native inter-paragraph silence around 700 ms is measured. Human acoustic audition is still mandatory for echo/doubling, actual timbre, naturalness of pause and pronunciation.",
+  "required_next_actions": [
+    "Human audition the complete MP3 and record timestamps for timbre, echo/doubling, natural internal pause and pronunciation of «древнейших-придревнейших».",
+    "If the word is actually pronounced with a wrong initial cluster, revise the pronunciation cue in the ledger and regenerate the whole coherent passage.",
+    "After human acceptance, proceed to the next two adjacent paragraphs and preserve this workflow/consistency ledger; do not scale the full book yet."
+  ]
+}
