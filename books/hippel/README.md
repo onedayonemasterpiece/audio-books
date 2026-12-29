@@ -18,7 +18,7 @@ Two consecutive complete paragraphs (1–2; 121 words) were generated with Algen
 
 **Disposition: technical pass with pacing review; not accepted as final master.** Turn 1 measured 120.77 WPM (slightly above the 120-WPM review ceiling); turn 2 measured 112.90 WPM. ASR produced two unresolved pronunciation ambiguities («придревнейших» → «предревнейших», «Розентали» → «резентали»). Human audition for echo/doubled audio, timbre continuity and natural joins has not been recorded. No post-generation tempo changes were applied.
 
-See the [machine-readable run receipt](runs/2026-12-29-two-paragraph-native-live-qa.json) and [two-paragraph restore context](docs/RESTORE_CONTEXT_2026-12-29_TWO_PARAGRAPH.md). The files are retained in the DevCoveer run workspace; Kaggle publication is not complete because Kaggle CLI authentication was unavailable in that host process. Do not treat the locally reserved dataset slug as a published dataset.
+See the [machine-readable run receipt](runs/2026-12-29-two-paragraph-native-live-qa.json) and [two-paragraph restore context](docs/RESTORE_CONTEXT_2026-12-29_TWO_PARAGRAPH.md). The private [Kaggle audio and QA dataset](https://www.kaggle.com/datasets/zigomaro/hippel-two-para-algenib-20261229) is now published with status ready; the authenticated file-list read-back confirmed the MP3, FLAC, WAV master, both native turn WAVs and all evidence files. The dataset remains private.
 
 ## Production and editorial authority
 
