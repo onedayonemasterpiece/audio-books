@@ -144,3 +144,22 @@ The prior five independent generations each opened a new Live connection, which 
 **Candidate status:** private Kaggle dataset [zigomaro/hippel-rubberband-02-20261229](https://www.kaggle.com/datasets/zigomaro/hippel-rubberband-02-20261229), read-back `ready`. Human listening is not yet performed; timbre, stress and literary delivery are therefore not accepted. Do not begin full-book rollout before listening review.
 
 See [persistent Live protocol](PERSISTENT_LIVE_SESSION_PROTOCOL.md), [restore context](RESTORE_CONTEXT.md#17-latest-verified-section-2-result--2026-12-29), and [machine-readable run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json).
+
+
+## User listening rejection and corrected next experiment — 2026-12-29
+
+The user listened to the 103-WPM Rubber Band candidate and rejected it. It sounded fragmented due to overly frequent joins (the runner emitted one audio turn per sentence, including very short sentences); joins were perceived as rough; the finished audio also had an echo/doubled-audio impression. The user had **not** authorized post-generation time-stretching, so this processing itself violated the requested method. The candidate must remain marked rejected and must not be used as the basis for the full book.
+
+One positive outcome remains: the Algenib voice stayed consistent across the text turns when generated inside one persistent Live session. Preserve that.
+
+### Next test — requirements
+
+- Keep one persistent Gemini Live session and set Algenib and the narrator system instruction once.
+- Prepare logical chunks of approximately 45–60 seconds. Each chunk should contain several adjacent complete sentences, grouped by syntax and meaning. Prefer natural paragraph boundaries when the duration works; combine neighbouring paragraphs where appropriate. Do not create a cut after only a few words and do not produce one turn per sentence.
+- Pace is controlled during generation by choosing bounded source chunks (not enormous multi-minute prompts) and reading them as sequential turns in the same Live session. Do not use Rubber Band, time-stretch, speed changes, pitch/formant processing, normalization, limiting, denoising or other post-generation alteration without explicit authorization.
+- Preserve the original Live PCM per turn. Assemble in order with strict non-overlap and no cross-fades. Validate every turn-to-source mapping, sample count, buffer ownership and total master sample count. Record natural pauses only at intentional semantic/paragraph joins.
+- Investigate the echo on the raw source outputs. Compare a single raw turn to its placement in the master; audit event order and PCM buffer append counts, sample offsets and cross-correlation around joins. Do not assume the previous echo was caused by Rubber Band: exact cause is still UNKNOWN.
+- ASR checks text fidelity and possible duplicates/omissions. It is not an acoustic listening or echo detector.
+- The previous delivery was presented without the assistant actually auditioning it. This is a process failure. Do not claim that listening occurred when it did not. If the current execution environment offers no reliable audio playback/audition path, record that limitation and do not mark the sample accepted pending an actual listening review.
+
+The detailed authoritative next-step protocol is [PERSISTENT_LIVE_SESSION_PROTOCOL.md](PERSISTENT_LIVE_SESSION_PROTOCOL.md). The machine-readable receipt [2026-12-29-persistent-live-rubberband-candidate.json](../runs/2026-12-29-persistent-live-rubberband-candidate.json) records the user's rejection and the unauthorized processing.
