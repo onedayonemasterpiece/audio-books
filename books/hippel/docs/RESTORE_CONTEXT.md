@@ -1,6 +1,6 @@
 # Restore context — Hippel audiobook lab
 
-**Last updated:** 2026-12-29 (persistent Live §2 candidate generated, tempo-controlled, ASR-checked; human listening still pending)  
+**Last updated:** 2026-12-29 (persistent Live §2 candidate rejected by user after listening; next test uses logical ~1-minute chunks and native PCM only)  
 **Repository:** `onedayonemasterpiece/audio-books`  
 **Working branch:** `book/hippel`  
 **Purpose of this file:** durable working memory for future ChatGPT windows. Read this file before continuing work; update it after every material launch, code change, blocker, or verified result.
@@ -456,3 +456,32 @@ Machine-readable staging/run state: [secure handoff staging for zigomaro](../run
 - Full-book rollout: NOT APPROVED. First listen to the complete MP3; inspect especially turns 1, 7, 13, 15 and paragraph boundaries, then decide whether this candidate becomes the §2 accepted master.
 
 The runner and scratch execution were carried out in the registered `regional-knowledge-base` DevCoveer workspace because a local `audio-books` checkout was not registered there. No tracked RKB files were modified. The candidate audio and permanent working protocol/receipts are stored in the canonical private Kaggle and `audio-books/book/hippel` locations respectively.
+
+
+## 18. User review rejection and corrected next action — 2026-12-29
+
+**Supersedes §17's description of the Rubber Band output as a current candidate.** The private Kaggle dataset remains as an audit artifact, but its MP3/FLAC/WAV are rejected and must not be reused or called accepted.
+
+### User feedback
+
+The user listened and reported rough joins, too many joins caused by sentence-sized turns (including boundaries after very short passages), and an echo/doubled-audio impression. Post-generation Rubber Band time-stretching was not authorized.
+
+Positive result: the Algenib voice remained consistent across the text turns in the one persistent Live session. Keep the one-session architecture.
+
+Assistant process failure: the assistant did not actually audition the full output before handing it over. It relied on ASR, word counts and numeric WPM. Those measures cannot reveal rough edits, phase/echo artifacts or subjective sound quality. Do not claim an audio audition unless one actually happened.
+
+### Exact cause of echo
+
+**UNKNOWN.** Rubber Band time-stretch may have contributed a phase/chorus/echo-like artifact; the frequent sentence cuts can account for fragmentation, but neither is proven to be the echo cause. Check the original pre-Rubber-Band PCM and the per-turn event/buffer accounting before another audio candidate is delivered. In particular verify that every audio payload is appended once, only to the active turn, and that no stale provider output is carried across `turn_complete`.
+
+### Correct method for the next §2 pilot
+
+1. Reuse the confirmed persistent Live session architecture: one guarded session, one Live transport, Algenib and narrator instruction set once, sequential text turns.
+2. Partition the 422-word text into a small number of logical **approximately 45–60 second chunks**, each comprising multiple adjacent whole sentences. Choose semantic/syntactic transitions and use paragraph boundaries when natural. This should be a handful of turns, not 16 sentence turns. Avoid tiny fragments.
+3. Control pace during generation through bounded chunk length and a stable narrator brief. Never run Rubber Band, time-stretch, tempo change, pitch/formant manipulation, gain normalization, limiting, denoising or other post-processing unless the user explicitly authorizes it.
+4. Save each native turn WAV and receipt immediately after its server `turn_complete`. Track exact source sentence range, audio event count, payload byte/sample count, PCM hash and turn duration.
+5. Assemble in strict source order with non-overlapping PCM concatenation. No cross-fades. Reconcile only the intentional natural pauses. Independently validate that master sample count equals all turn samples plus explicit inserted pause samples and that each audio event/buffer is appended exactly once.
+6. Investigate the echo on raw source outputs. Compare per-turn PCM against its location in the master; audit event order and buffer append counts, sample offsets and signal correlation around joins. Do not assume Rubber Band caused it; the precise cause remains UNKNOWN.
+7. Do not deliver a candidate until it has passed technical boundary checks and a real acoustic listening review. The previous workflow did not provide the assistant a reliable direct playback/audition path; do not pretend otherwise. If that path is unavailable, state the limitation and keep the result unaccepted pending actual listening.
+
+The rejected candidate and feedback are in [the run receipt](../runs/2026-12-29-persistent-live-rubberband-candidate.json), and the detailed process is in [the persistent Live protocol](PERSISTENT_LIVE_SESSION_PROTOCOL.md).
