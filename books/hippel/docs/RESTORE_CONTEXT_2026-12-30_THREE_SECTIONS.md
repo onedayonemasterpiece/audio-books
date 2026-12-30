@@ -246,7 +246,7 @@ The previous restore entry described Take6e ASR as partial because the second se
 - Run ID in the QA receipt: `1062530e-34bc-40e7-abb8-07c6ad06da71`.
 - Asset SHA-256: `68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0`; 15,079,244 bytes; decoded 18,092,881 PCM24 samples.
 - 20/20 MP3-derived segments, four guarded `audiobooks` batches. Model `gemini-3.5-transcribe-live`, `ru-RU`, `VERBATIM`; no provider errors. Server `turn_complete` was not emitted, so each segment was settled after 8 seconds of quiet and identified that way.
-- Alignment: 1,479 expected / 1,476 recognized tokens; similarity 0.968528 vs required 0.97; 1,431 equal, 48 replacements, zero pure inserts/deletes. Final ten words contiguous and exact; final word «времени» exact. Strict ASR gate FAIL.
+- Alignment: 1,479 expected / 1,476 recognized tokens; similarity 0.968528 vs required 0.97; 1,431 equal tokens; 48 expected tokens within 36 replacement groups; zero pure inserts/deletes. Final ten words contiguous and exact; final word «времени» exact. Strict ASR gate FAIL.
 - MP3 decode and exact sample coverage PASS. Signal PASS: peak −0.213 dBFS, RMS −16.867 dBFS, clipped samples 0, repeated exact one-second windows 0.
 - Tempo across all 20 turns: 10 hard HOLD, 3 REVIEW, 7 preferred. HOLD turns and WPM: T5-05 121.50; T5-06 122.21; T5-08 147.77; T5-11 126.92; T5-13 132.80; T5-15 154.85; T5-16 137.22; T5-17 125.03; T5-18 122.81; T6E-02 121.31.
 - Human listening: NOT PERFORMED.
