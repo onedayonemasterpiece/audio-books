@@ -156,3 +156,16 @@ A second sample-level audit checked the ten joins independently of the assembly 
 - no clipping, repeated 1-second blocks, or missing/duplicated/reordered turn material was detected.
 
 This is a numerical transient/pause check, not a perceptual click or echo test. Naturalness of the short pauses and any double/echo impression remain unverified until a human audition.
+
+
+## Provenance correction and execution checkpoint (2026-12-30, later review)
+
+A post-review found that the old partial WAVs were generated with an earlier 17-turn map, while the shared `sections-01-03-chunk-map.json` was subsequently replaced by an 18-turn revision. The scripts `audit_live_progress_sections_01_03.py`, `audit_live_progress_sections_01_03_take2.py` and `audit_live_progress_sections_01_03_take3.py` read the current 18-turn map while calculating WPM for those older WAVs. Their resulting per-turn WPM tables are therefore **not admissible** for those old runs. Do not use them. The 17-turn run's previously recorded WPM figures in the table above remain provisional until the original exact per-turn input map/text can be recovered and re-bound to the WAVs. For any unbound turn, pace is UNKNOWN.
+
+The older partial preview's whole-file MP3 ASR request did stop at 343/848 tokens. The follow-up independent ASR used the original provider WAVs, not segments extracted from the final MP3. That follow-up is still a useful generation-output/text diagnostic; it must not be described as a completed independent transcription of the delivered encoded MP3. The preview's ffprobe, full-decode, assembly byte-identity and signal checks remain valid for the specific partial artifact they measured.
+
+The later 18-turn take4 runner was statically preflighted, but the guarded provider call failed before generation with `RESOURCE_CONSUMER_BUSY`. Its isolated output directory contains preflight evidence and a short error trace, but no generated WAV. No consumer switch or unguarded provider fallback was attempted.
+
+A subsequent local DevCoveer tool request returned a tunnel-client polling failure; no audio side effect was attempted through another route. This is an environment access blocker, not evidence that admission has become available.
+
+**Current disposition:** the partial preview remains diagnostic-only; exact per-turn pacing of its old WAVs is UNKNOWN pending immutable input provenance; final-MP3 independent ASR is incomplete; the complete 18-turn §§1–3 take has not been generated. Resume only through the normal guarded audiobook consumer after DevCoveer access and admission recover, using a fresh unique run directory and an immutable 18-turn input snapshot.
