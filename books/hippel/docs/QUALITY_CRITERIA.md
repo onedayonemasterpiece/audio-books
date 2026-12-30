@@ -117,3 +117,14 @@ The complete 18-turn §§1–3 Algenib Live run is a measured **pace FAIL**, des
 - No human acoustic sign-off was performed; echo/doubling, narrator timbre, natural pauses and proper-name/Latin pronunciation remain UNKNOWN.
 
 This result must not be accepted as a master and demonstrates that a persistent Gemini Live session plus natural-language pace requests is insufficient for full-book narration. Prefer a separately validated exact-recitation TTS model only after the central resource-control policy explicitly authorizes that model. The first `gemini-3.8-flash-tts` / Algenib A/B probe was rejected before provider send with `RESOURCE_UNKNOWN_MODEL`; do not bypass the guard.
+
+
+## 7. Additional release checks from owner listening review (2026-12-30)
+
+Add four explicit checks to every human listening pass:
+1. Articulation of compounds and consonant endings, especially «вкривь-вкось» / «вкось»; no swallowed or blurred second component.
+2. Natural, non-uniform pauses at logical boundaries, clause changes, parentheses and semicolon-separated catalogues. Avoid both flat monotony and mechanical stopping after every sentence.
+3. Selective semantic accents and restrained, text-supported dry irony; neither constant emphasis nor comic overacting.
+4. Source-scope closure: the final phrase of the delivered MP3 must match the end of the complete intended source range. A matching last ten words or a high ASR similarity within an intentionally truncated sample does not establish that the source range itself was complete.
+
+Owner's subjective judgement on Take5: overall voice and perceived pace are good/comfortable. Preserve the tempo while refining phrasing; do not globally slow it.
