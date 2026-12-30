@@ -81,7 +81,7 @@ Take6e:
 - task/run ID: 194719fb-d591-426f-b0ef-f4d798e98359.
 - runner SHA-256: fec5465e20415ded37b140e3bab074c49eb855f88a67c28648617154a863a666.
 - 2 new §4 turns were appended to verified Take5 audio. This is not a fresh full §§1–4 re-generation.
-- Master MP3 SHA-256: 68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610666fe7322a0; 15,079,244 bytes.
+- Master MP3 SHA-256: 68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0; 15,079,244 bytes.
 - Disposition: decoded and complete, but strict independent ASR threshold failed (0.968528 < 0.970000) and per-turn pace acceptance failed. Not an accepted master.
 
 ## 6. Current authority snapshot (read-only probe, 2026-12-30)
