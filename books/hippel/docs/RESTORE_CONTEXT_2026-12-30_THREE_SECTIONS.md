@@ -71,3 +71,76 @@ The prior jobs are terminal (cancelled/failed), and the registered host process 
 - Do not average away per-turn tempo failures.
 - Do not stop a take at the first imperfect WPM reading if the guarded session is healthy; finish and preserve the full diagnostic take, then decide on localized rerecording. Only stop early for a safety/resource error, dropped/uncertain text input, or another concrete fatal condition.
 - Do not claim a completed three-section audio file exists. At this checkpoint, it does not.
+
+
+## Independent post-generation QA — preview MP3 (completed 2026-12-30)
+
+The earlier claim that this preview had not yet been checked by independent ASR is superseded by this section. The checks below were actually run after the MP3 was generated and published.
+
+### 1. Independent Google Live transcription
+
+Model: `gemini-3.5-transcribe-live`, admitted via `ai_resource_control.run_guarded`, consumer `audiobooks`.
+
+A first single-request transcription of the 7:54.8 MP3 stopped at 343/848 normalized tokens, ending in the middle of §2 paragraph 5 («…годками им помогал»). This was a real incomplete ASR result and was marked FAIL; it is retained in the working diagnostics, not used as the passing completeness check.
+
+The follow-up used **11 separate Live ASR sessions, one on each original WAV**, in the exact generation order. Each WAV input SHA-256 was compared with the corresponding `turn_saved` receipt. All 11 ASR jobs completed and each transcript was persisted independently before the next job.
+
+Combined word diff, recalculated from the pinned source and the 11 returned transcripts:
+- Expected: **848 normalized tokens** (857 whitespace-split source words).
+- ASR: **840 normalized tokens**.
+- Sequence similarity: **0.9727**.
+- Aligned diff: **0 deleted tokens, 0 inserted tokens, 17 substitution groups**.
+- The eight-token count delta comes from the model fusing initialisms such as `А.Б.В.` and `Э.Ю.Я.` into single ASR tokens, not from eight missing words.
+- The final ten normalized words match contiguously and exactly: «старейшиной по возрасту в обиходе их попросту звали ящичными господами». Final source word and ASR word both: «господами».
+- Every one of the 11 segment endings is present; the ASR word-diff report shows no deleted or inserted token spans in any of the 11 segments.
+
+Important ASR substitutions (do not auto-edit the canonical source from ASR alone):
+- «древнейших-придревнейших» → ASR «древнейших-предревнейших»;
+- family-name forms: «Розентали» → «розентальцы» in one place; «Розенталей» → «розенталии» in another;
+- Latin `Seniori Familiae` was rendered phonetically in Cyrillic («синьори Фамильяйя» / «сеньоры фамиля»); audio pronunciation needs human review;
+- «Сет» → ASR «Сэт»;
+- «Ноева»/«Ноевого» and the three measurements «триста / пятьдесят / тридцать» have ASR inflection/number formatting variants (the last are output as 300 / 50 / 30);
+- a small number of case/ending mismatches around «таинство/таинству» and «Божия/Божьего»;
+- the letter-name initialisms are segmented differently by ASR.
+These are substitution/pronunciation issues, not automatically omissions. Human listening is required to decide whether any reflect actual spoken errors.
+
+### 2. Audio/signal and assembly audit
+
+A separate audit reconstructed the complete preview PCM from the 11 preserved original turn WAVs, in order, applying exactly the measured native silence plus the calculated deficit to 500 ms intra-section / 900 ms inter-section gaps.
+
+Results:
+- reconstructed PCM is **byte-identical** to the published WAV (22,792,324 PCM bytes);
+- all 11 turns appear exactly once and in source order;
+- provider trace has 11 `generation_complete`, 11 `turn_complete`, and 11 `turn_saved` events; all saved WAV SHA values match their event receipts;
+- MP3 ffprobe: mono MP3, 24 kHz, 128 kbit/s, 474.841958 seconds;
+- full fatal-error FFmpeg decode (`-xerror`) passed;
+- decoded MP3 duration matches WAV; codec decoder padding was 45 samples (1.875 ms), within the allowed codec tail padding;
+- sample peak in source WAV: −1.301 dBFS; RMS: −17.759 dBFS; DC offset: −73.07 dBFS;
+- no clipped/near-full-scale samples, in the entire WAV or in any of the 11 individual turns;
+- exact repeated 1-second PCM windows at a 0.5-second stride: **0**;
+- beginning/end are present as non-zero audio; measured leading silence 30 ms, trailing silence 340 ms;
+- measured inter-turn gaps meet targets: 500 ms within sections, 900 ms between numbered sections.
+No time stretching, tempo change, normalization, limiting, compression, denoising, pitch/formant alteration or crossfade was used.
+
+### 3. Remaining non-accepted items
+
+The ASR and mechanical signal/assembly checks above do **not** make this preview a master. It remains a diagnostic partial take:
+- two hard per-turn pace failures remain: turn 7 (§2 p8) 144.88 WPM; turn 10 (§3 pp4–5) 121.90 WPM;
+- §3 last nine paragraphs (493 words) are not recorded;
+- human listening has not been performed. Echo/doubling, voice timbre consistency, naturalness of pauses, and rare names/Latin pronunciation remain UNVERIFIED.
+
+### 4. Evidence files and verified publication
+
+Private Kaggle dataset, updated with post-generation evidence and read back as `ready`:
+https://www.kaggle.com/datasets/zigomaro/hippel-3-section-partial-audition-20261230-v2
+
+The read-back lists the MP3, full independent ASR JSON/text, 11 per-turn ASR JSON receipts, word-diff report, signal/assembly audit, QA summary, manifest and provider trace.
+
+Canonical local evidence paths (under the RKB scratch root):
+- `sections-01-03-diagnostic-preview-20261230/independent-asr-by-turn-v6/independent-transcription.json`
+- `sections-01-03-diagnostic-preview-20261230/independent-asr-by-turn-v6/independent-transcription.txt`
+- `sections-01-03-diagnostic-preview-20261230/independent-asr-word-diff-report.json`
+- `sections-01-03-diagnostic-preview-20261230/signal-and-assembly-audit.json`
+- `sections-01-03-diagnostic-preview-20261230/manifest.json`
+
+The word-diff report is the machine-verifiable completeness receipt for this **partial preview only**. Do not extrapolate it to the missing nine paragraphs of §3 or claim a full three-section narration exists.
