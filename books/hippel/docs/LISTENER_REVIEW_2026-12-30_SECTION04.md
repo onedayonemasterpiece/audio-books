@@ -76,7 +76,7 @@ The earlier paragraph above saying ASR covered only the first segment is superse
 
 - Asset SHA-256: `68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0`; 15,079,244 bytes; mono 24 kHz; full fatal-error decode passed.
 - Independent model: `gemini-3.5-transcribe-live`, `ru-RU`, `VERBATIM`. No provider error events. The server did not emit `turn_complete`; segment transcripts were settled after eight seconds of quiet and are labelled that way in the receipts.
-- Alignment: 1,479 expected / 1,476 recognized tokens; similarity **0.968528**, below the required **0.97**. There are 48 replacement spans and no pure insertions/deletions.
+- Alignment: 1,479 expected / 1,476 recognized tokens; similarity **0.968528**, below the required **0.97**. 48 expected tokens fall within 36 replacement groups; there are no pure insertions/deletions.
 - The final ten words are contiguous and exact; final word «времени» is exact. «Жерновыми» is recognized correctly. Review-worthy items include Latin `Seniori Familiae`, the chain «Иафет»→«и Афет», «шеффенов»→«шефинов», «галуны»→«галоны», «ящичных»→«ящечных», and participle-form substitutions.
 - Signal diagnostics pass (peak −0.213 dBFS, RMS −16.867 dBFS, zero clipped samples, zero repeated exact 1-second windows).
 - Whole-master pace across 20 turns remains **10 HOLD / 3 REVIEW / 7 preferred**; Take6e turn 2 remains 121.31 WPM and HOLD.
