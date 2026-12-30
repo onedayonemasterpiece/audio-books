@@ -104,3 +104,16 @@ A pace or text-integrity score is admissible only when its input provenance is e
 - Machine checks do not certify acoustic qualities. Echo/doubling, stable narrator timbre, pause naturalness and rare pronunciation still require human audition.
 
 This gate supplements the pace bands and all signal/assembly checks above; it does not relax them.
+
+
+## 8. Recorded full-scope Take5 result (2026-12-30)
+
+The complete 18-turn §§1–3 Algenib Live run is a measured **pace FAIL**, despite passing full decode and WAV assembly reconstruction.
+
+- Median 120.59 WPM; minimum 90.88; maximum 154.85; first-to-last increase +35.13%.
+- 9/18 turns exceed the outer 90–120 WPM review band; 3 more are in the review band; only 6/18 fall in the preferred 100–115 WPM band.
+- An explicit local request for 95–100 WPM did not reliably constrain the generated pace.
+- Independent Google Live transcription of all 18 segments cut from the decoded final MP3 supports structural completeness to the final word, but 33 canonicalized replacement spans remain for lexical / pronunciation review.
+- No human acoustic sign-off was performed; echo/doubling, narrator timbre, natural pauses and proper-name/Latin pronunciation remain UNKNOWN.
+
+This result must not be accepted as a master and demonstrates that a persistent Gemini Live session plus natural-language pace requests is insufficient for full-book narration. Prefer a separately validated exact-recitation TTS model only after the central resource-control policy explicitly authorizes that model. The first `gemini-3.8-flash-tts` / Algenib A/B probe was rejected before provider send with `RESOURCE_UNKNOWN_MODEL`; do not bypass the guard.
