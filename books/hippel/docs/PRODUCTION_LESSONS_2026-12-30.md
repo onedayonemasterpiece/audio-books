@@ -244,3 +244,42 @@ Take6e supersedes Take6d as the preferred listening candidate because it rebalan
 - Human listening has not been performed by the production operator. The owner should audition the candidate for the requested pauses, irony, name articulation and final cadence. Do not label it an accepted master.
 - Private Kaggle package (CLI file listing read back): [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230). Full master: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-sections-01-04-opening-algenib-take6e.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-sections-01-04-opening-algenib-take6e.mp3). Continuation only: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-section04-continuation-take6e.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-section04-continuation-take6e.mp3). Signed-in Kaggle permission is required.
 - Take6f was also generated but is not preferred: its rates (97.62 / 120.84 WPM) have a larger turn-to-turn disparity than Take6e. Keep Take6d/6f as historical diagnostics; do not overwrite or merge them into Take6e.
+
+## 11. Take6e — independent ASR of the complete delivered MP3 (2026-12-30, superseding prior partial-ASR note)
+
+This section supersedes the earlier Take6e statement that only the first segment had independent transcription. The full final MP3 has now been independently transcribed in 20 MP3-derived segments, using four sequential guarded sessions. This is a complete diagnostic ASR run, **not an accepted-master sign-off**.
+
+### Exact asset and coverage
+
+- Input: `hippel-sections-01-04-opening-algenib-take6e.mp3`
+- MP3 SHA-256: `68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0`; 15,079,244 bytes.
+- ffprobe: mono MP3, 24 kHz; duration 753.936 s. Full fatal-error FFmpeg decode passed.
+- Decoded PCM: 18,092,881 samples; exact 20-segment sample coverage passed. Take5's last segment ends at sample 16,218,961; the §4 turns start at 16,233,841 and 16,929,601; the last turn ends exactly at sample 18,092,881.
+- Every segment was cut from the decoded final MP3, not from its original synthesis WAV. Both the MP3-derived PCM24 and resampled PCM16 hashes are stored per segment.
+
+### Independent recognizer and result
+
+- Model: `gemini-3.5-transcribe-live`, language `ru-RU`, mode `VERBATIM`.
+- All 20/20 segments produced non-empty final transcription text in four guarded `audiobooks` batches. No provider error events were recorded.
+- The provider did not emit `turn_complete` in these ASR sessions. Each result was settled after eight seconds of quiet following the final transcript event; this is explicitly recorded and must not be described as a server `turn_complete`.
+- Expected: 1,479 normalized tokens; recognized: 1,476. Sequence similarity: **0.968528 (96.8528%)** against the required **0.970000**. Alignment: 1,431 equal, 48 replacements, zero pure deletions and zero pure insertions. The strict independent-ASR gate is therefore **FAIL**, short by 0.001472 (0.1472 percentage points). Do not round this to PASS.
+- The final ten words are contiguous and exact, and the final word «времени» is exact. This confirms the end boundary, but does not neutralize the substitutions elsewhere.
+- Review-worthy differences include Latin `Seniori Familiae` rendered phonetically in Cyrillic; «Иафет» rendered as «и Афет»; «шеффенов»→«шефинов»; «галуны»→«галоны»; «ящичных»→«ящечных»; «складывавшийся»/«расправлявшийся»→imperfective alternatives; and several morphological/number/branch-label substitutions. Initialisms, number formatting and phonetic rendering contribute to the metric too. The adjective «жерновыми» was recognized correctly. Do not edit the canonical source from ASR alone.
+
+### Signal, pace and human review
+
+- Signal audit: PASS. Peak −0.213 dBFS; RMS −16.867 dBFS; clipped samples 0; exact repeated one-second windows 0; DC offset −75.948 dBFS.
+- Whole-master pace uses all 18 Take5 turns plus the two Take6e turns: 20 in total. **10 HOLD** beyond 90–120 WPM; **3 REVIEW** outside the preferred 100–115 WPM band but within the hard band; only 7 preferred. HOLD turns: 5 (121.50), 6 (122.21), 8 (147.77), 11 (126.92), 13 (132.80), 15 (154.85), 16 (137.22), 17 (125.03), 18 (122.81), and 20 / Take6e turn 2 (121.31 WPM). Do not hide this with an overall mean.
+- Human listening was **NOT PERFORMED**. Timbre continuity, echo/doubling, phrase naturalness, pauses and pronunciation remain open.
+
+### Disposition and reproducible evidence
+
+**AUTOMATED_QA_FAIL / pace HOLD / human audition NOT PERFORMED. Take6e remains a diagnostic candidate, not an accepted master.** No tempo or other post-generation processing was performed.
+
+Private evidence dataset (status `ready`, version 1; all files read back):
+https://www.kaggle.com/datasets/zigomaro/hippel-take6e-final-mp3-asr-qa-20261230
+
+It contains the README, full segment transcripts, complete transcript, token alignment, signal audit, summary/status JSON, progress receipt, pace CSV and SHA-256 file manifest. The exact final MP3 remains in the separate private audio dataset:
+https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230
+
+The specialized transcription transport's local unit suite also passed: `tests/transcribe_test.py`, 11 passed on `live-interaction` commit `cbcba0b494f0eb33efec7e14864b8cc9c4cf9746`. Temporary encrypted authority datasets were deleted and verified absent after the QA kernel completed; the one-shot staging directory was removed. No raw provider key was exposed to the notebook.
