@@ -141,6 +141,18 @@ Canonical local evidence paths (under the RKB scratch root):
 - `sections-01-03-diagnostic-preview-20261230/independent-asr-by-turn-v6/independent-transcription.txt`
 - `sections-01-03-diagnostic-preview-20261230/independent-asr-word-diff-report.json`
 - `sections-01-03-diagnostic-preview-20261230/signal-and-assembly-audit.json`
+- `sections-01-03-diagnostic-preview-20261230/boundary-transient-audit.json`
 - `sections-01-03-diagnostic-preview-20261230/manifest.json`
 
 The word-diff report is the machine-verifiable completeness receipt for this **partial preview only**. Do not extrapolate it to the missing nine paragraphs of §3 or claim a full three-section narration exists.
+
+
+### Boundary transient addendum (2026-12-30)
+
+A second sample-level audit checked the ten joins independently of the assembly reconstruction:
+- every join measures exactly 500 ms intra-section or 900 ms at the two section boundaries;
+- the last source sample before each gap is zero; the first sample after the gap is 0–28 in absolute PCM16 units;
+- there are 37 low-energy runs longer than 250 ms below −48 dBFS across the 7:54 sample; two are 870/900 ms and 900 ms below −60 dBFS, at the two numbered-section transitions;
+- no clipping, repeated 1-second blocks, or missing/duplicated/reordered turn material was detected.
+
+This is a numerical transient/pause check, not a perceptual click or echo test. Naturalness of the short pauses and any double/echo impression remain unverified until a human audition.
