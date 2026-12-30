@@ -213,3 +213,16 @@ The following are **ASR observations from the complete Take5 final MP3**, not ed
 Additional count differences include numeric strings rendered as digits and word-boundary segmentation. The complete canonicalized alignment reports 33 replacements after normalizing dotted initials and joined numerals; there were no pure deletion or insertion spans. The final ten words were recovered contiguously and the final word «одной» was present. This supports the absence of a large truncation, but does not remove the need to review each replacement.
 
 **Rule for later sections:** do not add every ASR difference automatically to the approved spelling list. Only promote an item into the book-wide pronunciation canon after listening and a source/editorial decision. Keep source spelling, pronunciation cue, ASR output and human decision as separate fields.
+
+
+## 10. Pronunciation and prosody additions — 2026-12-30
+
+| Entry | Canonical form | Rule / note | Status |
+|---|---|---|---|
+| §3 compound | вкривь-вкось | Preserve both components and the hyphen. The owner heard «вкось» blurred; articulate the second component distinctly, including its soft final consonant. | listener review required |
+| §3 stone names | мельничными, жерновыми и почечными камнями | «Мельничными», «жерновыми», «почечными» are coordinated adjectives agreeing with «камнями». Do not substitute noun «жернова́ми». | approved morphology; listen-check |
+| §4 Biblical name chain | Адам, Сем, Хам, Иафет | Preserve translator's spelling «Сем»; do not silently modernize to «Сим». Pronounce as four separate names. | preserve-source-form; listen-check |
+| §4 names | Авессало́м; Самсо́н; Ио́сиф; Иафе́т | Stress cues for narration in the first portrait paragraph. | pronunciation cues added; listen-check |
+| §4 irony cue | «Жаль — не принца, а его прекрасных волос!» | Use a restrained dry ironic aside, not theatrical comedy. | performance note |
+
+Owner prosody feedback (Take5): the overall voice and pace are comfortable/good; improve natural variation of logical pauses and add occasional semantic accents to avoid monotony. Keep light irony where text supports it. This is not a request to slow the whole book. Carry these directions into later sections.
