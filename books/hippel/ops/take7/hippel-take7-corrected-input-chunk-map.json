@@ -1,0 +1,200 @@
+{
+  "status": "prepared_not_generated",
+  "reason": "Valid guarded generation path unavailable in this environment (see blocking report). No audio generated.",
+  "target": {
+    "sections": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "section_word_counts": {
+      "1": 83,
+      "2": 422,
+      "3": 845,
+      "4": 152
+    },
+    "total_words": 1502,
+    "total_paragraphs": 26,
+    "voice": "Algenib",
+    "model": "gemini-3.8-live",
+    "consumer": "audiobooks",
+    "one_guarded_session": true,
+    "single_persistent_live_transport": true
+  },
+  "source": {
+    "repository": "onedayonemasterpiece/idea-hub",
+    "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+    "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+    "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+    "section4_sources": [
+      {
+        "repository": "onedayonemasterpiece/idea-hub",
+        "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+        "path": "work/hippel-kreuz-und-querzue-ru/parts/001.md",
+        "blob": "ef7a70a9d4feec705f984fcb3ec89f888de2ed55",
+        "scope": "final continuation paragraph beginning …легенды"
+      },
+      {
+        "repository": "onedayonemasterpiece/idea-hub",
+        "commit": "dfd7a398b7518034274cb3a370b4afd9bf9a2c4f",
+        "path": "work/hippel-kreuz-und-querzue-ru/parts/002.md",
+        "blob": "74f244d4fe4e1c4477935802cd8dcbaab4ca8104",
+        "scope": "first narrative paragraph under §4"
+      }
+    ],
+    "frozen_stress_script_sha256": "23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f",
+    "frozen_raw_sections_sha256": "434d87305a91feb3b5fa8b4f30ad4906980db4604393a0ed1a32d8e2bbbfff02"
+  },
+  "corrections_applied_to_speech_input_only": [
+    {
+      "location": {
+        "turn": 18,
+        "section": 3,
+        "paragraph_in_section": 9
+      },
+      "from": "Иногда",
+      "to": "Иногда́",
+      "note": "Explicit stress added in speech input; source translation text not modified."
+    },
+    {
+      "location": {
+        "turn": 19,
+        "section": 3,
+        "paragraph_in_section": 10
+      },
+      "from": "Иногда",
+      "to": "Иногда́",
+      "note": "Explicit stress added in speech input; source translation text not modified."
+    }
+  ],
+  "chunking_policy": {
+    "one_turn_per_original_paragraph": true,
+    "merged_paragraph_turns": false,
+    "reason": "Ensures every original paragraph boundary receives a distinct audible pause and no adjacent paragraphs are merged into one indistinguishable TTS turn.",
+    "intra_section_gap_ms": 500,
+    "section_boundary_gap_ms": 900,
+    "final_gap_ms": 0
+  },
+  "chunks": [
+    {
+      "turn": 1,
+      "global_paragraph": 1,
+      "section": 1,
+      "section_title": "Имя",
+      "paragraph_in_section": 1,
+      "text": "И́мя моего геро́я коро́тко и я́сно: А.Б.В. — вплоть до Э.Ю.Я. Он — баро́н Свяще́нной Ри́мской импе́рии, числя́щийся «из», «в», «на», «к», «через» и «при» Розентале; ры́царь многочи́сленных орденов — то печа́льного, то весёлого обличья, от ке́дра Лива́нского до иссо́па, что растёт из стены. При свято́м креще́нии он получил золотое А.Б.В. в качестве со́бственного имени и так стал А.Б.В., бароном из Розенталя и в Розентале; иной раз его называли также Ры́царем А́льфы и Оме́ги — кто знает, ради ли люби́мой кра́ткости или благозву́чия.",
+      "text_sha256": "9608d66c2e3e88d797e3b75e0009ba13862d28d1b9004ea265dc01447b296066",
+      "words": 83,
+      "gap_after_ms": 900,
+      "gap_kind": "section_boundary"
+    },
+    {
+      "turn": 2,
+      "global_paragraph": 2,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 1,
+      "text": "Семе́йство его принадлежа́ло к числу́ древнейших-придревнейших на благода́тной Бо́жьей земле́ и потому́ не сли́шком-то терпе́ло сло́во «но́вое» даже примени́тельно к вещам са́мым священным и невинным. Счита́ло ли оно́ Ве́тхий Заве́т подли́нным ство́лом, а Но́вый — всего́ лишь о́тпрыском, оста́лось семе́йной та́йной, и о подо́бном нам ещё не раз доведётся услы́шать. Несомне́нным, по-ви́димому, каза́лось одно́: Но́вый Заве́т оно́ признава́ло продолже́нием Ве́тхого — из одно́й лишь христиа́нской любви́.",
+      "text_sha256": "eca6ce2f94cb6e3759d4c2577902668aa3fe09540f78a590c4f708a7a8678070",
+      "words": 66,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 3,
+      "global_paragraph": 3,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 2,
+      "text": "Сто́ило зайти́ ре́чи о Но́вом Заве́те, как Розентали жела́ли числи́ться людьми́ Заве́та Ве́тхого. Впро́чем, ра́ди справедли́вости нельзя́ не отме́тить, что та́инство свято́го креще́ния они́ всё же предпочита́ли та́инству свято́го обреза́ния — и, разуме́ется, весьма́ похва́льно, — а также не жела́ли и не могли́ отрица́ть, что явля́ются и́стинными христиа́нами ста́рого испове́дания, принадлежа́щими к евангели́ческо-лютера́нскому церко́вному поря́дку.",
+      "text_sha256": "fa932773bd2c04028ce15f79987df7419c58401cda4ce7bf920aa231984e894b",
+      "words": 55,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 4,
+      "global_paragraph": 4,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 3,
+      "text": "Когда́ оди́н молодо́й отпры́ск ро́да Розенталей верну́лся из университе́тов в начи́щенных до блеска сапога́х, в отцо́вском до́ме объяви́ли день покая́ния и моли́твы. И той, кто всё никак не могла́ переста́ть вздыха́ть о восковых носа́х, кото́рые в э́ти после́дние, печа́льные времена́ лепи́ли из Сло́ва Бо́жия и зако́нов, была́ ба́бушка: её покачивающаяся голова́ у́сердно помога́ла беззу́бому рту произноси́ть надгро́бную про́поведь — и гро́зную, и назида́тельную.",
+      "text_sha256": "945beda0e0e6441bd5c02b931b108f76fc6284952a28553628f2a2f1c37d789c",
+      "words": 63,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 5,
+      "global_paragraph": 5,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 4,
+      "text": "Пожи́лые да́мы э́того почте́нного ро́да бы́ли смертельными врага́ми вся́кой но́вой мо́ды. И да́же е́сли та́ была́ похо́жа на древнейшие наря́ды с семе́йных портрето́в, как две ка́пли воды́, они́ всё равно́ счита́ли свои́м до́лгом, сле́дуя готи́ческому вку́су, быть расточи́тельными. Тем не ме́нее в семье́ вели́ тща́тельное наблюде́ние за всем но́вым — пра́вда, лишь в ка́честве предохрани́тельной ме́ры, что́бы пото́м тем основа́тельнее возглаша́ть над э́тими ме́рзостями своё «а́х» и «увы́».",
+      "text_sha256": "22ab657e09ca95e1108cacfc297c9a51310379fdfd26d2eeca1069cf3aa5a0ad",
+      "words": 68,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 6,
+      "global_paragraph": 6,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 5,
+      "text": "Молоды́е да́мы не вполне́ разделя́ли подо́бные взгля́ды; одна́ко примири́ться со свои́ми го́тками им помога́л о́бщий обы́чай: ни да́мы, ни господа́ не носи́ли но́вых ту́фель и сапо́г — сперва́ их разна́шивали други́е.",
+      "text_sha256": "eea89b8fac668461d2467f288ea2d2afef8867c66212d0f2bb5ae4fbfde9d263",
+      "words": 31,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 7,
+      "global_paragraph": 7,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 6,
+      "text": "И́менно в э́том семе́йстве родило́сь злоупотребле́ние одни́м известным изрече́нием, при по́мощи кото́рого и поны́не пыта́ются вы́ставить непоследова́тельность смешно́й: «Как лев — зверь свире́пый, так и мы должны́ вести́ жизнь святу́ю».",
+      "text_sha256": "843cb33074bcb97f1103e260aef60ff75dddcb57d0c00218b1c90ec4434e6cbd",
+      "words": 30,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 8,
+      "global_paragraph": 8,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 7,
+      "text": "Из-за апокалипти́ческих слов «Вот, творю́ всё но́вое!» Розентали пребыва́ли в ве́чной ра́спре с духове́нством; стари́нные же слове́чки, во́зле кото́рых словари́ о́бычно ста́вят предостерега́ющие поме́ты, они́ счита́ли са́мыми пе́рвыми и наилу́чшими. Чита́ть их пи́сьма бы́ло и́стинным назида́нием: их мо́жно бы́ло дати́ровать по ме́ньшей ме́ре со́тней лет наза́д!",
+      "text_sha256": "352e0b8ffa0d172ae733f1fccb8fa3b794e039cf326d87c862c6e54b1a78356c",
+      "words": 46,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
+      "turn": 9,
+      "global_paragraph": 9,
+      "section": 2,
+      "section_title": "Семья",
+      "paragraph_in_section": 8,
+      "text": "Хотя́ я и реши́л не сходи́ть с и́збранного пути́ и ограни́читься мои́м геро́ем — с ним, несомне́нно, хлопо́т бу́дет по го́рло, хотя́ при э́том, быть мо́жет, уда́стся побере́чь голову́, — связь повествова́ния всё же тре́бует, что́бы я в излю́бленной кра́ткости и простоте́ соверши́л не́сколько крест-накрест и вкривь-вкось выла́зок к его́ пре́дкам. И тут, к своему́ стыду́, мне прихо́дится пре́жде всего́ обрати́ться к сло́ву…",
+      "text_sha256": "ee827882cef17192df41bbdd93ad213d1a6ef70ffa398ce6aa77d339479f8975",
+      "words": 63,
+      "gap_after_ms": 900,
+      "gap_kind": "section_boundary"
+    },
+    {
+      "turn": 10,
+      "global_paragraph": 10,
+      "section": 3,
+      "section_title": "Родословное древо",
+      "paragraph_in_section": 1,
+      "text": "Родосло́вное дре́во этого семе́йства Ве́тхого Завета имело, подобно Евро́пе, очерта́ния сидя́щей де́вы. Не то чтобы Европа была преде́лом, который этот разро́сшийся род наметил для себя в качестве владе́ний; и не то чтобы деви́ца служила здесь образом плодоро́дия — ведь семе́йство знало не хуже любого другого человека, что де́вы, в отличие от па́шни, не повыша́ются в цене́ благодаря́ плодородию. Нет, причина была в том, что Европа — средоточие всего истинно великого, возвышенного и прекрасного; а прежде всего такой образ должен был обозначать безупре́чность, великоле́пие и, одним словом, чи́стое де́вство рода Розенталей.",
+      "text_sha256": "3fb587ef8617801e756727541cbfb59467bb6390a0664e470b91616363347332",
+      "words": 90,
+      "gap_after_ms": 500,
+      "gap_kind": "intra_section_paragraph"
+    },
+    {
