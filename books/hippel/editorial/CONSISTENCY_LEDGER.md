@@ -1,7 +1,7 @@
 # Editorial consistency ledger — Hippel §§1–3 «Имя», «Семья», «Родословное древо»
 
-**Ledger version:** 1.1  
-**Last reviewed:** 2026-12-30  
+**Ledger version:** 1.2  
+**Last reviewed:** 2026-12-30 (post-generation ASR QA)  
 **Current expanded scope:** §§1–3, 24 paragraphs and 1,350 whitespace-delimited words. Historical notes below retain their narrower per-run scope.  
 **Canonical source:** oneday onemasterpiece/idea-hub, commit dfd7a398b7518034274cb3a370b4afd9bf9a2c4f, file work/hippel-kreuz-und-querzue-ru/parts/001.md, blob ef7a70a9d4feec705f984fcb3ec89f888de2ed55.  
 **Current §§1–3 stress-read script SHA-256:** 23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f.  
@@ -143,3 +143,33 @@ The 24 paragraphs are grouped into 18 sequential whole-paragraph turns. Each sou
 ### Audio acceptance status for this editorial revision
 
 Editorial preparation and source-fidelity checks are complete; audio acceptance is **not** complete. Three test runs were stopped after per-turn pacing checks failed; a later guarded run was rejected with `RESOURCE_CONSUMER_BUSY` before provider audio started. No final MP3 or complete three-section take is associated with this ledger revision. Do not cite this editorial update as proof that an audio master exists or has passed listening review. Human audition remains mandatory for timbre, echo/doubling, pauses and proper-name pronunciation.
+
+
+## 8. Independent ASR findings for the partial §§1–3 preview (2026-12-30)
+
+**This is an audio diagnostic, not a change to the canonical lexical source.**
+
+The final preview MP3 (SHA-256 `ef92017bf03b77cfacf1b7f126b722260f5759ee021c9b6463da62635e942c71`) was independently transcribed by Google Live `gemini-3.5-transcribe-live` using 11 sequential guarded ASR inputs, one per preserved generation WAV. All 11 transcripts were received and saved. The earlier attempt to transcribe the whole 7:54.8 MP3 in a single ASR request stopped mid-§2 and is explicitly rejected as incomplete.
+
+The combined per-turn ASR alignment reports 848 expected normalized tokens and 840 ASR normalized tokens, sequence similarity 0.9727, 0 deletions, 0 insertions and 17 substitution groups. The final ten words are contiguous and exact; final word «господами» is present. The token-count delta is principally caused by the model fusing initialisms «А.Б.В.» and «Э.Ю.Я.» into single tokens. The word-diff evidence is saved in `evidence/independent-google-live-asr-word-diff.json` in the private Kaggle dataset linked from the restore context.
+
+### ASR substitutions to retain as review items
+
+| Canonical source | Independent ASR rendering | Editorial handling |
+|---|---|---|
+| «А.Б.В.» / «Э.Ю.Я.» | «АБВ» / «ЭЮЯ» | Segmentation difference: ASR fuses Russian letter names into one token. Check spoken individual letter names in audio; do not rewrite source. |
+| «древнейших-придревнейших» | «древнейших-предревнейших» | Keep canonical expressive compound; verify consonant and stress by listening. |
+| «Розентали» | «розентальцы» | High-priority pronunciation check. Keep source form until human review. |
+| «Розенталей» | «розенталии» / «Розенталий» | High-priority inflection/pronunciation check. Keep source declension. |
+| «таинство» / «таинству» | opposite case endings at two occurrences | Check actual spoken endings; do not infer correct case from ASR alone. |
+| «Seniori Familiae» | Cyrillic phonetic renderings («синьори Фамильяйя», «сеньоры фамиля») | Latin phrase is present in both occurrences but pronunciation and Latin stress require specialist/human audition. |
+| «Сет Кальвизий» | «Сэт Кальвизия» | Check the first vowel and surname in audio. |
+| «Ноевого» | «Ноева» | Check case/inflection against exact source sentence. |
+| «триста / пятьдесят / тридцать» | «300 / 50 / 30» | ASR numeric formatting, likely semantically equivalent; confirm by listening, not source mutation. |
+| «Божия» | «Божьего» | ASR case/form substitution; check audio and exact syntax. |
+
+Other differences include punctuation, capitalization, quote marks and segmentation. These findings do **not** license silent lexical normalization. Every source form stays canonical unless a human editor approves a documented text revision.
+
+### Acceptance boundary
+
+The per-turn ASR confirms no aligned deleted or inserted word spans and confirms all segment endings, but some substitutions remain. This is not a human listening sign-off. The partial audio also still contains hard tempo failures (144.88 WPM in §2 paragraph 8; 121.90 WPM in §3 paragraphs 4–5), omits the last nine paragraphs of §3, and has not been auditioned by a human for timbre, echo/doubling, pauses or rare-name pronunciation. Do not mark the audio master accepted.
