@@ -69,3 +69,8 @@ Pronunciation watch carried forward from the owner's listening review: articulat
 ## Audio status
 
 This is a frozen editorial/read-script artifact, not proof of generated audio. Take6 had no provider audio: its corrected guarded attempt was rejected with `RESOURCE_CONSUMER_BUSY`. No WAV/FLAC/MP3 should be associated with this script until a successful guarded one-session run, final-MP3 independent ASR and human listening review are complete.
+
+
+## Take6e two-turn recording map (2026-12-30)
+
+The stress-marked text above remains unchanged. Take6e used an alternate transport grouping to avoid the rushed 44-word middle turn: **Turn 1 = 54 words** (the continuation paragraph plus the first sentence of the portrait paragraph); **Turn 2 = 98 words** (the remaining four sentences, including the complete semicolon-separated catalogue). This preserves the complete source paragraph and all sentence boundaries. Prepared-input SHA-256 `368a1e9f4f81f6f899b2a1066d82816a0e4e90b2e5b3031150c8963c1c7b4ad6`; immutable run snapshot SHA-256 `8afdd1b3ec5077fa245c92c0953b908e57253e2daed159038a14230945043100`. This is a grouping revision only: no lexical additions, deletions, or substitutions.
