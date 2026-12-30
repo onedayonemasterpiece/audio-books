@@ -117,3 +117,84 @@ Every handoff must provide:
 - human-audition status, without claiming review that did not occur.
 
 Do not hand off only an audio URL or only a status sentence.
+
+
+## 9. Take5 — complete §§1–3 run and independent final-MP3 audit (2026-12-30)
+
+### Run identity and disposition
+
+- Task/run ID: `52a0a2db-cc45-4227-b215-8b6efec8fd6f`; runner: `run_sections_01_03_persistent_live_take5.py`.
+- Model/voice: `gemini-3.8-live` / Algenib; one normal guarded `audiobooks` lease, one persistent provider session, no reconnect.
+- Frozen run-input snapshot SHA-256: `83cb4137b52347f827b525e775405a46cbd413f682f4393b85e9910eff81445c`.
+- 18/18 `turn_input_submitted` and 18/18 `turn_saved`; each saved WAV is bound to the exact submitted text by the same SHA-256 and snapshot hash.
+- Complete scope: 1,350 source words, 24 source paragraphs, three numbered sections, 18 whole-paragraph/group turns.
+- MP3 SHA-256: `645830adfaf5efb4284409f81fb61a5c7471951d4fd2ea32a173dbe544cb9d4f`; 13,517,324 bytes; 675.790 seconds; 24 kHz mono.
+- **Disposition: diagnostic-only, not an accepted master.** All source text is present in the generated take, but pace fails badly.
+
+### Exact turn pace table
+
+WPM is calculated only from the immutable run snapshot's exact turn text and the corresponding WAV duration:
+
+| Turn | Scope | Words | Seconds | WPM | Gate |
+|---:|---|---:|---:|---:|---|
+| 1 | §1 p1 | 83 | 54.80 | 90.88 | REVIEW |
+| 2 | §2 p1 | 66 | 36.62 | 108.14 | PREFERRED |
+| 3 | §2 p2 | 55 | 29.05 | 113.60 | PREFERRED |
+| 4 | §2 p3 | 63 | 33.38 | 113.24 | PREFERRED |
+| 5 | §2 p4 | 68 | 33.58 | 121.50 | HOLD |
+| 6 | §2 p5 | 31 | 15.22 | 122.21 | HOLD |
+| 7 | §2 p6–7 | 76 | 41.80 | 109.09 | PREFERRED |
+| 8 | §2 p8 | 63 | 25.58 | 147.77 | HOLD |
+| 9 | §3 p1 | 90 | 45.12 | 119.68 | REVIEW |
+| 10 | §3 p2–3 | 103 | 54.25 | 113.92 | PREFERRED |
+| 11 | §3 p4–5 | 95 | 44.91 | 126.92 | HOLD |
+| 12 | §3 p6 | 64 | 32.93 | 116.61 | REVIEW |
+| 13 | §3 p7–8 | 99 | 44.73 | 132.80 | HOLD |
+| 14 | §3 p9 | 78 | 41.62 | 112.45 | PREFERRED |
+| 15 | §3 p10 | 107 | 41.46 | 154.85 | HOLD |
+| 16 | §3 p11–12 | 87 | 38.04 | 137.22 | HOLD |
+| 17 | §3 p13–14 | 80 | 38.39 | 125.03 | HOLD |
+| 18 | §3 p15 | 42 | 20.52 | 122.81 | HOLD |
+
+Summary: median 120.59 WPM; minimum 90.88; maximum 154.85; first-to-last increase +35.13%; 9 HOLD, 3 REVIEW, 6 PREFERRED. Several short/local pace prompts (including 95–100 WPM) did not constrain actual output. The failure is systematic, not just one bad paragraph. A long persistent Live session therefore cannot be treated as a reliable audiobook pace controller. Never hide this behind the overall mean and never repair it by time-stretching.
+
+### Independent transcription of the delivered MP3
+
+This is the first full pilot where the independent recognizer was applied to the delivered MP3 rather than to the original generation WAVs:
+
+1. The MP3 was fully decoded with FFmpeg to mono 24-kHz PCM.
+2. The decoded MP3 PCM was cut into 18 segments using the exact turn sample lengths and the recorded gap deficits.
+3. All 18 MP3-derived segments were streamed to the independent Google Live model `gemini-3.5-transcribe-live`, one admitted segment at a time; original provider WAVs were not used as ASR inputs.
+4. Every segment produced non-empty final transcription text. The recognizer did not emit server `turn_complete` for these segments; each result was settled after at least eight seconds of transcription quiet. This settlement mode is recorded in the receipts and must not be misreported as a server turn-complete event.
+5. Canonical full-sequence alignment after normalizing case, punctuation, stress marks, ё/е, dotted initials, and joined number strings: 1,325 source tokens, 1,327 ASR tokens, similarity 0.97662, 1,295 equal tokens, 33 replacement operations, zero pure deletion operations and zero pure insertion operations.
+6. The final ten words are contiguous and exact; the final word is recognized as «одной». Segment coverage reached 18/18, including the final paragraph.
+7. This supports structural completeness/no major truncation of the final encoded file, but **does not establish verbatim lexical correctness**. All 33 replacement spans require review as ASR error, inflection/name ambiguity, word-boundary segmentation, or possible spoken deviation. See the per-segment JSON, canonicalized alignment, and boundary checks.
+
+### Decode, assembly and signal QA
+
+- `ffprobe` succeeded and full FFmpeg decode with `-xerror -err_detect explode` succeeded.
+- MP3 decoded frame count and duration exactly matched the WAV master.
+- The WAV master was independently reconstructed from all 18 original turn WAVs and the saved gap deficits; PCM was byte-identical.
+- 17 inter-turn gaps were measured and reconciled with 500-ms within-section and 900-ms section-boundary acoustic targets.
+- Peak −0.389 dBFS; RMS −16.261 dBFS; clipped samples 0; DC offset −75.822 dBFS; repeated exact one-second PCM windows 0.
+- These results establish technical decode and assembly integrity, not acoustic quality inside a generated turn.
+
+### Human sign-off
+
+No human audition was performed by the assistant. Echo/doubling, Algenib timbre stability, expressive phrasing, naturalness of pauses, and rare names / Latin pronunciation remain unverified. Do not call Take5 a master.
+
+### Reusable diagnostic package
+
+Private Kaggle dataset, status `ready` and file listing read back:
+https://www.kaggle.com/datasets/zigomaro/hippel-three-sections-algenib-take5-20261230
+
+It includes the complete MP3, immutable run snapshot, manifest, provider trace, per-turn pace table, final-MP3 independent transcripts, alignment and signal audit. Lossless WAV/FLAC and source turn WAVs remain in the protected DevCoveer run workspace.
+
+## 10. New provider strategy for full-book work
+
+Take5 establishes that `gemini-3.8-live` is not acceptable as the default long-form narrator under the tested prompting strategy. Google now documents Gemini 3.8 Flash TTS (`gemini-3.8-flash-tts`) as intended for exact text recitation, narration and audiobooks; Algenib is one of its prebuilt voices, and `speech_metadata.style` is the documented place for whole-turn delivery and pace direction. References:
+- https://docs.cloud.google.com/gemini/platform/models/text-to-speech
+- https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-flash-tts
+- https://firebase.google.com/docs/ai-logic/models
+
+A 107-word A/B probe was prepared for the fastest Take5 passage (§3 p10, 154.85 WPM in Live) with two pace styles. The normal `audiobooks` resource guard rejected `gemini-3.8-flash-tts` before any provider request with `RESOURCE_UNKNOWN_MODEL`. No TTS WAV was generated. The required next prerequisite is an authorized central resource-control model-policy registration for the exact provider/model/consumer. Do not bypass this denial with a direct API key, REST call, alternate consumer, or unguarded SDK. After authorized registration, rerun the A/B, measure the actual rate, independently transcribe the WAV, review voice continuity and pronunciation, and only then select the TTS method for the full book.
