@@ -133,3 +133,8 @@ Owner's subjective judgement on Take5: overall voice and perceived pace are good
 ## Take6d observed result — 2026-12-30
 
 A complete combined §§1–4 diagnostic candidate now exists. Full MP3 decode passed and the final source sentence is complete. However, the three new logical turns measured 93.10, 144.90 and 107.64 WPM; the middle turn fails the 90–120 WPM outer band. Independent ASR of the delivered final MP3 is not verified and human listening has not been performed. This candidate must not be accepted as the master until the fast turn is addressed through source re-synthesis (never post-generation time stretching), independent MP3 ASR passes, and a human audition signs off.
+
+
+## Take6e pace and transcription status — 2026-12-30
+
+Take6e (two sequential turns, 54 / 98 words) is the most even current candidate. Its rates are 113.25 and 121.31 WPM; turn 2 is still HOLD because it exceeds the 120-WPM outer band. Full MP3 decode passed and the final frozen source sentence is complete. Independent ASR of the final MP3 has only verified the first 54-word segment (0.9515 sequence similarity); the second 98-word segment's guarded ASR lease expired before a transcript arrived. Human listening is still pending. Do not classify as a quality pass or accepted master.
