@@ -155,3 +155,21 @@ This addendum is mandatory for every new take. It closes two observed audit weak
 - Human audition remains mandatory for echo/doubling, timbre continuity, natural pause quality, names, rare compounds and Latin pronunciation.
 
 For the consolidated decision log and failure-prevention lessons, see [PRODUCTION_LESSONS_2026-12-30.md](PRODUCTION_LESSONS_2026-12-30.md).
+
+
+## Take5 findings and provider choice for the full book (2026-12-30)
+
+The complete §§1–3 Live take proved that a persistent Live session is not, by itself, a pace-control mechanism. Its 18 measured paragraph-group turns had a median of 120.59 WPM, nine turns above the 120-WPM outer limit, a maximum of 154.85 WPM, and a +35.13% first-to-last increase. A per-turn style instruction asking for 95–100 WPM did not reliably constrain the measured output. Do not start the full book with this Live pacing strategy.
+
+Google's current documentation distinguishes the two use cases: Gemini Live is for interactive, real-time conversation, while Gemini 3.8 Flash TTS is tailored to exact text recitation, narration and audiobooks. Algenib is listed as a prebuilt voice. TTS delivery instructions belong in `speech_metadata.style`, separate from the verbatim text. References:
+- https://docs.cloud.google.com/gemini/platform/models/text-to-speech
+- https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-flash-tts
+- https://firebase.google.com/docs/ai-logic/models
+
+### Guarded TTS model registration gate
+
+A first Algenib A/B probe was prepared for the fastest Take5 source passage (107 words, §3 paragraph 10), with two pace styles. It was submitted through the normal `audiobooks` resource guard using `gemini-3.8-flash-tts`. The control plane rejected admission with `RESOURCE_UNKNOWN_MODEL` before any provider request or audio generation. No TTS audio exists from that probe.
+
+Before another TTS attempt, the exact model `gemini-3.8-flash-tts` must be registered and authorized in the central resource-control model policy for the audiobook consumer, with its provider/model/cost policy recorded. Do not send the same request through an unguarded SDK, alternate key, direct REST call, or another consumer to evade the denial. Once the registry authorizes it, rerun the A/B on the same frozen 107-word passage, measure actual WPM, independently transcribe the generated WAV, and review pronunciation and timbre. Only then choose a TTS production configuration.
+
+For any TTS take, preserve the same immutability and QA gates above. Do not infer that a natural-language rate request succeeded: measured per-turn WPM remains authoritative. Check for stable Algenib timbre across separate whole-paragraph requests before using them at book scale. Respect the model's output/token limits by grouping complete source paragraphs into bounded requests; never split sentences merely to satisfy transport limits.
