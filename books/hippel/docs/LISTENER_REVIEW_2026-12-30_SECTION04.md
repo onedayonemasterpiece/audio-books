@@ -62,3 +62,10 @@ After a successful retry, perform independent ASR on the final appended MP3 and 
 ## Superseding audio-generation result — Take6d, 2026-12-30
 
 The earlier paragraph «no Take6 audio has been generated» described the state before the fourth attempt and is now superseded. Take6d successfully generated all three sequential portions in one guarded persistent Live session. The combined §§1–4 MP3 is available in the private Kaggle dataset linked in the production lessons. Technical decode passed and the final source sentence is complete. Per-turn pace: 93.10 / 144.90 / 107.64 WPM; the 44-word middle turn is HOLD. Independent final-MP3 ASR remains not verified, and human listening has not been performed. The file is for diagnostic listening only, not an accepted master.
+
+
+## Preferred audio candidate — Take6e, 2026-12-30
+
+The preferred candidate for listening is now Take6e (two turns: 54 / 98 words), not Take6d. The overall tempo is much more even, but turn 2 is still 121.31 WPM, slightly outside the 120-WPM outer gate. The source text is unchanged and the complete final source sentence is present. The private Kaggle package and per-turn pace/ASR evidence are linked in `PRODUCTION_LESSONS_2026-12-30.md`.
+
+Independent MP3 ASR is partial: the first segment from the full decoded final MP3 yielded 0.9515 sequence similarity (51 expected, 52 actual) with lexical differences «Жыл-был» / «Афет». The second segment was extracted but its guarded ASR lease expired before transcription. The final word is therefore not independently ASR-verified. Human audition is still pending; this is a diagnostic candidate, not an accepted master.
