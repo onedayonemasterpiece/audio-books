@@ -57,3 +57,8 @@ After a successful retry, perform independent ASR on the final appended MP3 and 
 - Stress-marked read script SHA-256: `cc30d4d7e2945dfb02d8dd7245dfdbdc8607ea1cfab586960d7f1fb111721372`.
 - Raw lexical text SHA-256: `0e61275fd1f4ff4f8051a950a4756aaf2b08267767f78e6da077163ccb61d823`.
 - Prepared-input JSON SHA-256: `77f15a0e15d78ccc88a34e60509c0a9925089bb1d0c0b6639cdbcda77c88ed10`.
+
+
+## Superseding audio-generation result — Take6d, 2026-12-30
+
+The earlier paragraph «no Take6 audio has been generated» described the state before the fourth attempt and is now superseded. Take6d successfully generated all three sequential portions in one guarded persistent Live session. The combined §§1–4 MP3 is available in the private Kaggle dataset linked in the production lessons. Technical decode passed and the final source sentence is complete. Per-turn pace: 93.10 / 144.90 / 107.64 WPM; the 44-word middle turn is HOLD. Independent final-MP3 ASR remains not verified, and human listening has not been performed. The file is for diagnostic listening only, not an accepted master.
