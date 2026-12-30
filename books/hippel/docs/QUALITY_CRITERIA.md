@@ -128,3 +128,8 @@ Add four explicit checks to every human listening pass:
 4. Source-scope closure: the final phrase of the delivered MP3 must match the end of the complete intended source range. A matching last ten words or a high ASR similarity within an intentionally truncated sample does not establish that the source range itself was complete.
 
 Owner's subjective judgement on Take5: overall voice and perceived pace are good/comfortable. Preserve the tempo while refining phrasing; do not globally slow it.
+
+
+## Take6d observed result — 2026-12-30
+
+A complete combined §§1–4 diagnostic candidate now exists. Full MP3 decode passed and the final source sentence is complete. However, the three new logical turns measured 93.10, 144.90 and 107.64 WPM; the middle turn fails the 90–120 WPM outer band. Independent ASR of the delivered final MP3 is not verified and human listening has not been performed. This candidate must not be accepted as the master until the fast turn is addressed through source re-synthesis (never post-generation time stretching), independent MP3 ASR passes, and a human audition signs off.
