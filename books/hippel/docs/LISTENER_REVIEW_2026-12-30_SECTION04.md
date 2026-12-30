@@ -50,3 +50,10 @@ Attempts:
 No Take6 WAV/FLAC/MP3 exists as a valid generated output. The failed-attempt directories must not be merged or treated as audio. Retry only after the real guarded `audiobooks` consumer is demonstrably free. Do not bypass the resource guard, switch consumers, or call the provider by an unguarded route.
 
 After a successful retry, perform independent ASR on the final appended MP3 and check the full source endpoint «…делало его человеком необыкновеннейшим для своего времени.»; then human-listen for timbre continuity, pauses, stress, the ironic aside and the final phrase. No post-generation time/pitch/dynamics processing is authorized.
+
+
+## Frozen input checksums
+
+- Stress-marked read script SHA-256: `cc30d4d7e2945dfb02d8dd7245dfdbdc8607ea1cfab586960d7f1fb111721372`.
+- Raw lexical text SHA-256: `0e61275fd1f4ff4f8051a950a4756aaf2b08267767f78e6da077163ccb61d823`.
+- Prepared-input JSON SHA-256: `77f15a0e15d78ccc88a34e60509c0a9925089bb1d0c0b6639cdbcda77c88ed10`.
