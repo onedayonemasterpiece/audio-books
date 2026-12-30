@@ -89,3 +89,18 @@ Record:
 ## 8. Current test disposition
 
 The preferred 2026-12-29 candidate is the one-turn version: both paragraphs are generated in one persistent Algenib Live session as one text turn. It measured 113.44 WPM; PCM analysis found a native internal paragraph pause of about 700 ms. The final MP3 passed full FFmpeg decode and independent Google Live transcription (121/121 words, 0.9917 similarity, final ten words contiguous, final word «порядку»). One compound remains an ASR/pronunciation ambiguity («древнейших-придревнейших» → «древнейших-предревнейших»). Human review for echo/timbre and naturalness of the pause remains outstanding. See the [one-turn run receipt](../runs/2026-12-29-two-paragraph-one-turn-native-live-qa.json), [one-turn restore context](RESTORE_CONTEXT_2026-12-29_ONE_TURN.md), and [production workflow](PRODUCTION_WORKFLOW.md).
+
+
+## 7. Run provenance and final-file completeness gate (added 2026-12-30)
+
+A pace or text-integrity score is admissible only when its input provenance is exact:
+
+- The run receipt must bind one immutable run-specific chunk-map snapshot and one exact text hash to each generated WAV.
+- Turn word count must come from the exact submitted text for that WAV. A current or later chunk map must never be applied to an older run.
+- Missing source-text-to-WAV binding means pace = UNKNOWN; it is not acceptable to infer rates from turn numbers alone.
+- Independent Google Live ASR must consume the delivered final MP3. If a single long input is truncated, transcribe segments extracted from the decoded final MP3 using recorded sample offsets. Per-turn ASR of original generation WAVs is useful diagnostic evidence, but it does not replace final-MP3 ASR.
+- The complete final-MP3 transcript must be aligned with the full source; every span and final word must be present. Keep substitutions separate from deletions/insertions.
+- A full-file ASR request that ends early is FAIL, even if an aligned partial transcript looks plausible.
+- Machine checks do not certify acoustic qualities. Echo/doubling, stable narrator timbre, pause naturalness and rare pronunciation still require human audition.
+
+This gate supplements the pace bands and all signal/assembly checks above; it does not relax them.
