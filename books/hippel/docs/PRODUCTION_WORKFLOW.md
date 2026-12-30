@@ -188,3 +188,8 @@ For any TTS take, preserve the same immutability and QA gates above. Do not infe
 A successful Take6d run appended the two frozen §4 paragraphs after the Take5 §§1–3 diagnostic. It used one guarded `audiobooks` lease, one persistent Live session and three sequential inputs (54 / 44 / 54 words). The combined master now ends at the complete source sentence «…всё без исключения делало его человеком необыкновеннейшим для своего времени.»
 
 Technical checks: FFprobe and full fatal-error FFmpeg decode passed. Final master SHA-256 `60392569383d80d8001ffb3227e4c0b06e65f8d95ce0d2b380d9981c1c676e4c`; duration 760.330083 seconds. Take6d per-turn WPM: 93.10 / 144.90 / 107.64. Turn 2 is HOLD, so Take6d is diagnostic-only, not an accepted master. Independent ASR of the final MP3 and human listening remain outstanding. Prior same-day restore notes saying no Take6 audio existed are superseded by the Take6d record in `PRODUCTION_LESSONS_2026-12-30.md`.
+
+
+## Take6e preferred diagnostic candidate — 2026-12-30
+
+Take6e is now the preferred listening candidate for the §4 continuation, replacing Take6d's three-turn grouping. Use two sequential whole-sentence groups (54 / 98 words) in one persistent guarded Live session. Measured rates were 113.25 and 121.31 WPM; the 98-word group is 1.31 WPM over the 120-WPM outer boundary. The combined master decode passes and its final source sentence is complete, but Take6e remains diagnostic-only: independent final-MP3 ASR is partial and human listening remains pending. See `PRODUCTION_LESSONS_2026-12-30.md` for exact checksums, ASR segment results and Kaggle links. Do not attempt post-generation speed correction.
