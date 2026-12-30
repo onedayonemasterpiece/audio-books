@@ -173,3 +173,13 @@ Other differences include punctuation, capitalization, quote marks and segmentat
 ### Acceptance boundary
 
 The per-turn ASR confirms no aligned deleted or inserted word spans and confirms all segment endings, but some substitutions remain. This is not a human listening sign-off. The partial audio also still contains hard tempo failures (144.88 WPM in §2 paragraph 8; 121.90 WPM in §3 paragraphs 4–5), omits the last nine paragraphs of §3, and has not been auditioned by a human for timbre, echo/doubling, pauses or rare-name pronunciation. Do not mark the audio master accepted.
+
+
+### Sample-level boundary check for the partial preview
+
+The 11-turn diagnostic's ten joins were measured in PCM16:
+- all ten gaps equal their configured targets (500 ms within a section; 900 ms between §§1/2 and §§2/3);
+- boundary endpoint samples are at/near zero (last sample before each gap is zero; first after the gap is at most 28 absolute PCM16 units);
+- no exact repeated one-second windows were found, and the assembly reconstruction is byte-identical to the saved preview WAV.
+
+These measurements lower the risk of a mechanical splice discontinuity, but they do not prove that the pause sounds natural or that a click/echo is imperceptible. Human acoustic review remains open.
