@@ -116,3 +116,42 @@ Keep raw PCM/WAV and event logs for every take. A later mastered copy must remai
 ## Current pilot disposition
 
 See runs/2026-12-29-two-paragraph-one-turn-native-live-qa.json and editorial/CONSISTENCY_LEDGER.md. The preferred candidate generates both paragraphs as one text turn and measures 113.44 WPM with a native ~700-ms paragraph pause. The MP3 passed full decode and independent Google Live transcription, including the final-ten-words gate. It remains unaccepted as a final master until a human listener signs off on echo/doubling, Algenib timbre, pause naturalness and the compound «древнейших-придревнейших». Earlier split-turn takes remain archived as rejected pacing experiments.
+
+
+## Addendum — run-scoped provenance and final-MP3 ASR (2026-12-30)
+
+This addendum is mandatory for every new take. It closes two observed audit weaknesses: a mutable chunk map was later reused to calculate pace for WAVs generated against an earlier 17-turn map, and the partial-preview ASR was run on original provider WAVs after a whole-MP3 request truncated. Those checks must not be conflated.
+
+### Immutable input snapshot before synthesis
+
+1. Before opening the Live session, write a run-scoped input snapshot inside that run's unique output directory. It must include the exact full read script, the exact ordered chunk list, paragraph/section IDs, text for each turn, whitespace word count, each turn's SHA-256, full script SHA-256, source commit/blob, and chunk-map SHA-256.
+2. The snapshot is immutable for the life of that run. Never overwrite or replace a shared `sections-*-chunk-map.json` in place while older audio runs still exist. A changed chunk map creates a new revision and a new take directory.
+3. At each text dispatch, emit a `turn_input_submitted` trace row containing run ID, turn number, paragraph range, exact word count, text SHA-256 and input sequence number. At `turn_saved`, repeat that same text SHA-256 and include PCM bytes, WAV bytes, duration, sample rate, packet count and WAV SHA-256. A WAV with no matching submitted-input receipt is unbound and cannot be used for pace scoring or assembly.
+4. Calculate each turn's WPM only from the word count in that turn's run-scoped input snapshot and the duration in its corresponding WAV. Never calculate pace by joining numbered WAV filenames to a newer/current chunk map. If source-text-to-audio provenance cannot be proved, set pace to UNKNOWN rather than publishing an inferred number.
+5. Preflight must validate the exact snapshot and all 18 logical turns for the current §§1–3 pilot (1,350 words, 24 source paragraphs). Write the snapshot and preflight receipt before any provider call. Use a unique output directory and task/run UUID for every take.
+
+### Pace and localized repair
+
+- Measure every turn independently; do not let an acceptable average hide a fast or slow turn.
+- Preferred pace remains 100–115 WPM; 90–120 WPM is the outer review band. A turn outside that band is a source rerecord, not a post-production speed adjustment.
+- Adjacent-turn drift over 12% triggers review. Check long sentences, closing clauses, and short paragraphs separately.
+- A localized pace instruction (for example 95–100 WPM) is not evidence that the generated result met that rate. The saved WAV must be measured against its exact frozen turn text.
+- Preserve all failed takes and their receipts as diagnostics; never silently replace the source, average away outliers, or combine unbound WAVs from different maps.
+
+### Independent transcription must cover the delivered MP3
+
+1. The authoritative independent transcription target is the exact final encoded MP3 that will be handed to the listener—not the provider's own synthesis transcript and not the original provider WAVs.
+2. Decode that MP3 to PCM and attempt one independent Google Live transcription request. If the transcription terminates before the end or is otherwise incomplete, mark that request FAIL; never treat its partial text as a successful sample.
+3. When a whole-file request exceeds the model's practical input limit, split the **decoded final-MP3 PCM** at the recorded turn sample offsets (preserving exact order and boundaries) and send each MP3-derived segment to the independent Google Live transcription model in separate admitted sessions. Record the source MP3 SHA, segment offsets, segment SHA, model, task/run ID and complete returned transcript for every segment. This is still a transcription of the delivered MP3; retranscribing the original WAVs is only a separate provider-output diagnostic.
+4. Concatenate the segment transcripts in order and compare against the frozen full script. Use conservative normalization only (case, punctuation, and ё/е); retain lexical substitutions as explicit review findings. Check no missing, inserted, reordered or duplicated spans; verify every segment's start and end, the final ten words contiguously, and the exact final word.
+5. Save all raw ASR responses and the sequence-alignment report. An incomplete segment, uncertain task outcome, missing final word or unexplained deletion is a hard FAIL and blocks handoff.
+
+### Do not overstate what machine checks prove
+
+- ffprobe plus full `ffmpeg -xerror` decode proves container/decode integrity, not textual completeness.
+- Reconstructed-PCM byte identity proves deterministic assembly of the preserved parts, not correct pronunciation.
+- ASR word coverage detects likely omissions and lexical deviations, but does not prove that there is no echo/doubling, that pauses sound natural, or that Algenib timbre remains perceptually stable.
+- RMS/peak/clipping, DC offset, silence and boundary-transient checks are signal diagnostics, not human acoustic sign-off.
+- Human audition remains mandatory for echo/doubling, timbre continuity, natural pause quality, names, rare compounds and Latin pronunciation.
+
+For the consolidated decision log and failure-prevention lessons, see [PRODUCTION_LESSONS_2026-12-30.md](PRODUCTION_LESSONS_2026-12-30.md).
