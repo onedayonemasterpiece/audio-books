@@ -216,3 +216,17 @@ Generation status: no Take6 audio has been generated. First runner attempt faile
 
 
 Prepared script artifact: [`editorial/SECTION04_TWO_PARAGRAPHS_READ_SCRIPT_2026-12-30.md`](../editorial/SECTION04_TWO_PARAGRAPHS_READ_SCRIPT_2026-12-30.md). It contains the complete raw and stress-marked paragraphs, three exact turns (54/44/54 words), editorial decisions, and pinned checksums.
+
+
+## Superseding generation checkpoint — Take6d, 2026-12-30
+
+**This addendum supersedes the earlier same-day statements that no §4 audio had been generated.** Those statements were accurate before the successful fourth attempt; they are no longer the current status.
+
+- Successful Take6d run: `3cec5d1b-198f-482d-8ad9-09b09d2715e7`; DevCoveer job `job_0e9b60b75c71e0bfbf1ee3b2` completed with exit code 0.
+- Scope: two consecutive §4 paragraphs, 152 words, three sequential inputs of 54 / 44 / 54 words in one guarded `audiobooks` lease and one persistent `gemini-3.8-live` / Algenib session; no reconnects. Exact per-turn source/read-text hashes are bound to three saved WAV receipts.
+- Combined master §§1–4 MP3 SHA-256: `60392569383d80d8001ffb3227e4c0b06e65f8d95ce0d2b380d9981c1c676e4c`; 15,208,364 bytes; 760.330083 seconds. Full FFmpeg fatal-error decode and ffprobe passed.
+- Take6d frozen run snapshot SHA-256: `7323b3b99d260c49f1a68cf81cd50995281d0308cf4c6a29c4e0da45b5b44353`; stress-marked read script SHA-256 remains `cc30d4d7e2945dfb02d8dd7245dfdbdc8607ea1cfab586960d7f1fb111721372`.
+- Per-turn pace: turn 1 93.10 WPM (REVIEW); turn 2 144.90 WPM (HOLD); turn 3 107.64 WPM (PREFERRED). Turn 2 is outside the 90–120 WPM hard review band. Do not mask this with aggregate pace or post-generation speed changes.
+- Source boundary now completes: the full final sentence is «…всё без исключения делало его человеком необыкновеннейшим для своего времени.» The same-session provider diagnostic transcript contains it. This fixes the earlier incomplete Take5 scope, but it does not replace independent ASR.
+- Independent ASR of the delivered final MP3 remains **NOT VERIFIED**. `gemini-3.5-transcribe-live` returned WebSocket HTTP 404; `gemini-3.8-live` transcription attempts did not produce an input transcript. Human audition also remains **NOT PERFORMED**. Therefore this is a diagnostic candidate, not an accepted master.
+- Private Kaggle package (CLI readback verified all files): [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230). Full master: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230?select=hippel-sections-01-04-opening-algenib-take6.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230?select=hippel-sections-01-04-opening-algenib-take6.mp3). §4 continuation only: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230?select=hippel-section04-continuation-take6.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6-20261230?select=hippel-section04-continuation-take6.mp3). Access requires the signed-in Kaggle account to have permission.
