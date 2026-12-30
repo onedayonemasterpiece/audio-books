@@ -93,14 +93,14 @@ Machine checks do not detect everything. A human must review the final MP3 for A
 | Shared transport telemetry labeled the voice Aoede while the generation config sent Algenib | Treat the explicit `speechConfig`/runner configuration as authoritative; record the telemetry mismatch. |
 | Mutable shared chunk map was reused for older WAV pace audit | Freeze an immutable map and text snapshot per run; otherwise pace is UNKNOWN. |
 
-## 7. Current handoff state (2026-12-30)
+## 7. Current handoff state (2026-12-30, superseding earlier checkpoints)
 
-- Editorial preparation for §§1–3 is complete; 18-turn map and read script are pinned above.
-- The earlier partial preview contains only 11 completed turns of an older 17-turn take; it is not a complete §§1–3 recording.
-- A later take4 runner was statically preflighted for 18 turns and Algenib, but the guarded provider call failed with `RESOURCE_CONSUMER_BUSY` before generation; no audio was produced in that take.
-- The preview's previous per-turn ASR on original WAVs and its signal/assembly checks remain useful diagnostics. They do not prove the final MP3 transcription was complete, because the whole-MP3 request stopped early and the fallback ASR used original WAVs.
-- At this checkpoint, **no complete three-section recording exists** and no master is accepted.
-- The next run must use the exact 18-turn map and a new unique output directory, create the immutable per-turn source snapshot before synthesis, complete all 18 turns, and then perform the full QA protocol above. No output may be offered as a final/complete file before those gates pass.
+- Take5 is a **complete diagnostic recording** of §§1–3: all 18 turns were generated and independently checked against the exact final MP3. Technical decode/assembly and structural coverage passed, but the pace gate failed (9 HOLD / 3 REVIEW / 6 PREFERRED). It is not an accepted master.
+- Take6e is a **complete diagnostic candidate** covering §§1–4: it reuses the 18 Take5 turns and appends two §4 turns. Its exact final MP3 has now been independently transcribed in 20/20 MP3-derived segments, in four guarded `audiobooks` batches. Full-sequence ASR similarity is 0.968528 against the required 0.970000, so the strict ASR gate is FAIL. The final ten words and final word are exact; pure insertions/deletions are zero, but substitutions remain for editorial/listener review.
+- Whole-master pace across Take6e is 10 HOLD / 3 REVIEW / 7 PREFERRED. Human listening has not been performed. Take6e is therefore not an accepted master.
+- The private QA package is verified and ready: https://www.kaggle.com/datasets/zigomaro/hippel-take6e-final-mp3-asr-qa-20261230. The separate private audio package remains https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230.
+- The earlier 11-turn preview and failed Take4 attempts remain historical diagnostics only; their status must not overwrite the complete Take5 / Take6e evidence.
+- The next acceptance step is a human audition of the final Take6e MP3, focusing on Algenib continuity, echo/doubling, pauses, §4 name chain and participles, Latin `Seniori Familiae`, and the substitutions listed in the ASR report. Do not edit the canonical source from ASR alone. Do not apply post-generation tempo changes. A new synthesis take is not justified until the owner reviews these findings and the pace-control strategy.
 
 ## 8. Required handoff package for every pilot / book section
 
