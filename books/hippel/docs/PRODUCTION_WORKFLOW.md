@@ -193,3 +193,9 @@ Technical checks: FFprobe and full fatal-error FFmpeg decode passed. Final maste
 ## Take6e preferred diagnostic candidate — 2026-12-30
 
 Take6e is now the preferred listening candidate for the §4 continuation, replacing Take6d's three-turn grouping. Use two sequential whole-sentence groups (54 / 98 words) in one persistent guarded Live session. Measured rates were 113.25 and 121.31 WPM; the 98-word group is 1.31 WPM over the 120-WPM outer boundary. The combined master decode passes and its final source sentence is complete, but Take6e remains diagnostic-only: independent final-MP3 ASR is partial and human listening remains pending. See `PRODUCTION_LESSONS_2026-12-30.md` for exact checksums, ASR segment results and Kaggle links. Do not attempt post-generation speed correction.
+
+## Host-runner execution archive (2026-12-30)
+
+The actual Take5/Take6e production execution path was recovered from the DevCoveer RKB host workspace and is now archived in this repository. For exact account routing, the Vault-backed authority bundle sequence, pinned runtime versions, commands, receipts and the Take7 boundary, use [the execution runbook](../ops/EXECUTION_RUNBOOK_2026-12-30.md). Exact Take5 and Take6e runner source, the authority-bundle helper, Take5 preflight, and the prepared Take7 inputs are stored under [ops/](../ops/README.md).
+
+Important: the Take5 runner is fixed to 18 turns / 1,350 words and the Take6e runner is continuation-only. Neither is a Take7 runner. Take7 audio has not been generated.
