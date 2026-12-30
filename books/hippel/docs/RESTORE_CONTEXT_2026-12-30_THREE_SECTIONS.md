@@ -32,10 +32,22 @@ All attempts used Algenib, `gemini-3.8-live`, one guarded Live session per take,
 
 | Take | Job ID | Completed WAV turns | Findings | Outcome |
 |---|---|---:|---|---|
-| 1 | `job_b78f242cf0b2e32cb634695a` | 10 / 18 | §2 para 8: 144.88 WPM; §3 paras 4–5: 121.90 WPM. Other completed turns ranged 90.05–112.91 WPM. | Cancelled; reject |
-| 2 | `job_5fb8013d1129f688b8674c09` | 6 / 18 | §2 para 3: 120.61 WPM; §2 paras 4–5: 127.77 WPM. | Cancelled; reject |
+| 1 | `job_b78f242cf0b2e32cb634695a` | 11 / 17 | 857 words, 7:54.8 after pause assembly. §2 para 8: 144.88 WPM; §3 paras 4–5: 121.90 WPM. Other completed turns ranged 90.05–112.91 WPM. | Cancelled; incomplete; diagnostic preview salvaged |
+| 2 | `job_5fb8013d1129f688b8674c09` | 6 / 17 | §2 para 3: 120.61 WPM; §2 paras 4–5: 127.77 WPM. | Cancelled; reject |
 | 3 | `job_178f72de7540c39f14fd0e0c` | 1 / 18 | §1 para 1: 79.30 WPM after an overly slow global instruction. | Cancelled; reject |
 | 4 | `job_cf9668e7b8147471ff5d9d36` | 0 / 18 | Guarded provider trace: `RESOURCE_CONSUMER_BUSY` before ready/text/audio. Preflight recorded `provider_call_made=false`; no WAV exists. | Failed before synthesis |
+
+The take-1 WAV directory contained an additional `turn-11.wav` written before cancellation; a fresh inventory and strict JSONL trace confirmed 11 `turn_complete` and 11 `turn_saved` events. It covers all of §§1–2 and §3 paragraphs 1–6. The assembled partial preview is deliberately separate from a master:
+
+- Private Kaggle dataset (status read back as `ready`): https://www.kaggle.com/datasets/zigomaro/hippel-3-section-partial-audition-20261230-v2
+- MP3: `hippel-sections-01-03-partial-11-turns-preview.mp3`
+- Duration: 474.84 s (7:54.8); 857 words; 11 whole-paragraph turns.
+- MP3 SHA-256: `ef92017bf03b77cfacf1b7f126b722260f5759ee021c9b6463da62635e942c71`; bytes: 7,599,020.
+- WAV SHA-256: `390db74a2e73ee17124e4c59e4c5ca64bfed25304ae7dd563a4f83d1e331b015`.
+- FLAC SHA-256: `0f730a38ea82484c0c16b02b507cea13a6a3e26d5be3ffa23`.
+- Full MP3 fatal-error decode passed. Independent ASR and human listening have not been performed. The two hard pace failures remain explicit in `evidence/manifest.json`.
+
+Coverage: §1 complete; §2 complete (including the earlier two paragraphs); §3 paragraphs 1–6 complete. The last nine paragraphs of §3 (493 words) are not in this preview. This is offered only for audition of voice/timbre and new prose, not as the requested complete three-section recording.
 
 Take 4 runner SHA-256: `274348480ebd41b83e7c29f04bc649e3abc5da2eda2b23d25f4e5afb5821f1c2`. Its static preflight passed with 1,350 words, 24 paragraphs, 18 turns, Algenib fixed, 105–112 WPM global instruction and 95–100 WPM local cues for previously fast passages. Output directory: `.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/sections-01-03-three-sections-take4-20261230/Algenib/`. It contains only the preflight JSON and a two-event error trace, not audio.
 
