@@ -270,3 +270,18 @@ https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230
 - Four guarded sessions finished, and all 20 transcripts and sample/hash receipts were saved.
 - The two temporary one-shot authority datasets `hippel-live-cipher-1062530e34` and `hippel-live-key-1062530e34` were deleted. Owner inventory queries returned `No datasets found` for both. The local staging directory was removed after best-effort overwrite and unlink of `secrets.enc` and `fernet.key`. The reusable QA kernel template has only the two audio dataset sources and the run-ID placeholder restored.
 - No raw Google provider key was placed in the notebook or conversation.
+
+## Addendum — production generation runner recovered and archived (2026-12-30)
+
+Do not confuse the independent-ASR transport above with the production speech-generation transport. The ASR QA uses live_interaction.transcribe.run. The successful Take5/Take6e narration used a DevCoveer host-side runner, one ai_resource_control.run_guarded lease for consumer audiobooks, and one live_interaction.provider.run persistent Live WebSocket. The source of that runner had been left in the ephemeral RKB runtime workspace; it has now been archived byte-for-byte in the audio-books repository.
+
+Canonical execution details and exact invocation are in [HOST-RUNNER EXECUTION RUNBOOK](../ops/EXECUTION_RUNBOOK_2026-12-30.md). Exact runner sources, preflight and Vault-bundle helper are under [books/hippel/ops/runners](../ops/runners/); the complete prepared Take7 inputs are under [books/hippel/ops/take7](../ops/take7/).
+
+Verified historical source identities:
+- Take5 host runner SHA-256: 1fb1c049edd2069bcda685c9587b6d41a05457b5316c996bc9b6462adb5914b4; run ID 52a0a2db-cc45-4227-b215-8b6efec8fd6f; 18/18 input and saved-audio receipts.
+- Take6e continuation runner SHA-256: fec5465e20415ded37b140e3bab074c49eb855f88a67c28648617154a863a666; run ID 194719fb-d591-426f-b0ef-f4d798e98359; this appended §4 to the Take5 WAV and did not regenerate §§1–3.
+- Vault-backed authority bundle helper SHA-256: bb308a80f69031bdae95209777495a2bd9468879dda8ee17692687f730896fcb. It writes only a short-lived encrypted AI Resource Control bundle plus a separate Fernet key; no provider key is copied to the host.
+
+Current read-only authority preflight through the correct RKB project route on 2026-12-30: audiobooks enabled (concurrent/binding limits 1/1); gemini-3.8-live registered; six enabled numeric Gemini Live quota scopes. Kaggle CLI must be routed through project regional-knowledge-base (profile zigomaro), not invoked from idea-hub.
+
+Take7 corrected speech input and 26-paragraph chunk map are now archived. Their source hashes are recorded in the execution runbook. No Take7 generation has been launched: Take5 is pinned to 18 turns / 1,350 words and Take6e is continuation-only. A new complete 26-turn Take7 runner and new immutable receipts are still required.
