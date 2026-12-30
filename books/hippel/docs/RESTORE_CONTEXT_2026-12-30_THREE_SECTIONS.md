@@ -235,3 +235,38 @@ Take6e is the preferred diagnostic listening candidate for the continuation beca
 Independent ASR is partial: first 54-word segment derived from the delivered MP3 produced 51 expected vs 52 recognized tokens at 0.9515 similarity; differences include «Жыл-был» and «Афет». Second 98-word segment was extracted from the final MP3 but the separate guarded ASR invocation ended with `RESOURCE_LEASE_EXPIRED` before yielding text. The final words are not independently ASR-confirmed. Human listening has not yet been performed. Take6e is diagnostic-only, not an accepted master.
 
 Private package: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230). Full master: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-sections-01-04-opening-algenib-take6e.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-sections-01-04-opening-algenib-take6e.mp3). §4 continuation: [https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-section04-continuation-take6e.mp3](https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230?select=hippel-section04-continuation-take6e.mp3).
+
+## Latest restore checkpoint — Take6e complete final-MP3 ASR diagnostic (2026-12-30)
+
+The previous restore entry described Take6e ASR as partial because the second segment's guarded lease expired. That status is superseded: a later dedicated transcription-only run independently processed the exact delivered final MP3 end-to-end.
+
+### End-to-end QA outcome
+
+- Private Kaggle kernel: `zigomaro/hippel-take6e-final-mp3-independent-asr-qa`, version 5, terminal status `COMPLETE`.
+- Run ID in the QA receipt: `1062530e-34bc-40e7-abb8-07c6ad06da71`.
+- Asset SHA-256: `68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0`; 15,079,244 bytes; decoded 18,092,881 PCM24 samples.
+- 20/20 MP3-derived segments, four guarded `audiobooks` batches. Model `gemini-3.5-transcribe-live`, `ru-RU`, `VERBATIM`; no provider errors. Server `turn_complete` was not emitted, so each segment was settled after 8 seconds of quiet and identified that way.
+- Alignment: 1,479 expected / 1,476 recognized tokens; similarity 0.968528 vs required 0.97; 1,431 equal, 48 replacements, zero pure inserts/deletes. Final ten words contiguous and exact; final word «времени» exact. Strict ASR gate FAIL.
+- MP3 decode and exact sample coverage PASS. Signal PASS: peak −0.213 dBFS, RMS −16.867 dBFS, clipped samples 0, repeated exact one-second windows 0.
+- Tempo across all 20 turns: 10 hard HOLD, 3 REVIEW, 7 preferred. HOLD turns and WPM: T5-05 121.50; T5-06 122.21; T5-08 147.77; T5-11 126.92; T5-13 132.80; T5-15 154.85; T5-16 137.22; T5-17 125.03; T5-18 122.81; T6E-02 121.31.
+- Human listening: NOT PERFORMED.
+
+### Current disposition
+
+**Take6e remains diagnostic-only, not an accepted master.** The full ASR has superseded the old partial-ASR status, but it does not pass the strict 97% similarity gate; the whole-master pace gate is HOLD; human audition is pending. Do not alter the source text from ASR without editorial review and do not try to repair tempo with post-generation time stretching.
+
+### Published QA evidence
+
+Private dataset, status ready, version 1, contents verified with owner-authenticated Kaggle CLI:
+https://www.kaggle.com/datasets/zigomaro/hippel-take6e-final-mp3-asr-qa-20261230
+
+Separate private audio package:
+https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230
+
+### Transport, execution and cleanup
+
+- The dedicated transport is the transcription-only `live_interaction.transcribe.run` adapter on commit `cbcba0b494f0eb33efec7e14864b8cc9c4cf9746`, not the generic speech-generation `provider.run`.
+- Local test: `PYTHONPATH=python pytest tests/transcribe_test.py -q` => 11 passed.
+- Four guarded sessions finished, and all 20 transcripts and sample/hash receipts were saved.
+- The two temporary one-shot authority datasets `hippel-live-cipher-1062530e34` and `hippel-live-key-1062530e34` were deleted. Owner inventory queries returned `No datasets found` for both. The local staging directory was removed after best-effort overwrite and unlink of `secrets.enc` and `fernet.key`. The reusable QA kernel template has only the two audio dataset sources and the run-ID placeholder restored.
+- No raw Google provider key was placed in the notebook or conversation.
