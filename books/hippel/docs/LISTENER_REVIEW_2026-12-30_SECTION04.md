@@ -1,0 +1,52 @@
+# Listener review and §4 continuation — 2026-12-30
+
+**Branch:** `book/hippel`  
+**Status:** editorial preparation complete; Take6 audio generation blocked before provider output by guarded `RESOURCE_CONSUMER_BUSY`.
+
+## Owner listening feedback on Take5
+
+The owner reports that the overall Algenib voice and perceived tempo are comfortable and that the recording is generally good. Keep the tempo; do not slow the whole book. Improvements:
+- Articulate both components of «вкривь-вкось» distinctly, particularly «вкось» and its final soft consonant.
+- Vary pauses at genuine logical/syntactic boundaries; avoid uniform pause lengths and a flat catalogue-like delivery.
+- Use occasional semantic accents as rhetorical landmarks, not constant emphasis.
+- Add light, dry irony only where the source supports it. Do not caricature the narrator.
+
+### «Жерновыми» vs «жернова́ми»
+
+The source phrase is «мельничными, жерновыми и почечными камнями». The three adjectives modify the shared noun «камнями». Keep «жерновыми». «Жернова́ми» is the instrumental plural of the noun «жернова» and would change the syntax of the original phrase. Do not rewrite it as «мельничными жерновами».
+
+## Corrected source boundary
+
+Take5's last scoped sentence was:
+«Как ветвь „с циркумфлексом“ превратилась в ветвь просто „с“, выясняется из одной…»
+
+The continuation in the same pinned source revision is:
+«…легенды, которую в семействе хранили по преданию — а значит, не в Ноевом ковчеге с его пятью особыми замками. Из любопытства я расскажу её так, как получил.»
+
+The next paragraph, from the following source file, is the first portrait paragraph:
+«Жил-был Адам Сем Хам Иафет, барон фон Розенталь, которого за силу — если уж держаться Священного Писания — можно было назвать Самсоном, а за красоту — Иосифом. Я сравнил бы его с царевичем Авессаломом, если бы отец царевича Авессалома происходил из древнего рода и если бы Его Величество в юности не пас скот. К тому же Его Королевское Высочество однажды зацепился за дуб. (Жаль — не принца, а его прекрасных волос!) Чёрно-каштановые волосы нашего Адама Сема Хама Иафета — такими и сам Авессалом едва ли мог похвалиться лучшими; его рыцарский лоб, складывавшийся и расправлявшийся веером — смотря по тому, какого он был нынче стиля; его баронский орлиный нос; грудь, твёрдая как скала; потсдамская стать — всё без исключения делало его человеком необыкновеннейшим для своего времени.»
+
+This is an intentional boundary between parts 001 and 002, not a random codec truncation. However, the Take5 MP3 ending immediately after «из одной» sounded incomplete because the requested sample stopped before its source continuation. The previous final-ten-word ASR boundary check confirmed only the deliberately partial scope, not full source closure. Future QA must compare the delivered final sentence with the full intended canonical source extent, across file boundaries where needed.
+
+## Editorial preparation of two next paragraphs
+
+- Pinned source commit: `dfd7a398b7518034274cb3a370b4afd9bf9a2c4f`
+- Part 001 blob: `ef7a70a9d4feec705f984fcb3ec89f888de2ed55`
+- Part 002 blob: `74f244d4fe4e1c4477935802cd8dcbaab4ca8104`
+- 2 paragraphs, 152 whitespace-delimited words, frozen with no lexical changes; acute stress markers are pronunciation metadata only.
+- 3 complete logical turns: 54 / 44 / 54 words. Turn 1 completes the open §3 sentence and continues into the first sentence of §4; turns 2 and 3 finish the portrait paragraph. Full final sentence ends «…для своего времени.».
+- Preserve «Сем» as printed in the translation. Read «Адам / Сем / Хам / Иафет» distinctly. Added stress cues: Авессало́м, Самсо́н, Ио́сиф, Иафе́т.
+- The irony cues are restrained: the Noah's Ark aside, the Biblical qualification, and «Жаль — не принца, а его прекрасных волос!». The final semicolon-separated catalogue should breathe and build gently toward «всё без исключения».
+
+## Attempted audio generation — no audio produced
+
+The Take6 runner was prepared to use Algenib, Gemini Live, one guarded `audiobooks` admission and one persistent Live session with three sequential inputs; each next input is sent only after the previous server `turn_complete`.
+
+Attempts:
+1. First run failed before provider invocation because the notebook voice cell had not been executed (`KeyError: run_guarded`).
+2. Second run was cancelled after detecting that the first text input had not been queued.
+3. Third run queued the first turn correctly and passed guarded preflight (encrypted authority, ledger, consumer, model registration and call permission), but admission returned `RESOURCE_CONSUMER_BUSY` before provider audio.
+
+No Take6 WAV/FLAC/MP3 exists as a valid generated output. The failed-attempt directories must not be merged or treated as audio. Retry only after the real guarded `audiobooks` consumer is demonstrably free. Do not bypass the resource guard, switch consumers, or call the provider by an unguarded route.
+
+After a successful retry, perform independent ASR on the final appended MP3 and check the full source endpoint «…делало его человеком необыкновеннейшим для своего времени.»; then human-listen for timbre continuity, pauses, stress, the ironic aside and the final phrase. No post-generation time/pitch/dynamics processing is authorized.
