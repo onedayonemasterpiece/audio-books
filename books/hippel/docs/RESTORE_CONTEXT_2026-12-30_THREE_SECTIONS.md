@@ -201,3 +201,14 @@ https://www.kaggle.com/datasets/zigomaro/hippel-three-sections-algenib-take5-202
 2. Re-run the same 107-word A/B sample with Algenib using TTS `speech_metadata.style` pace direction. Measure WPM, verify exact text with independent ASR, and compare timbre / pronunciation. A prompt request is not a measured pace result.
 3. Only after a successful TTS pilot, create a fresh immutable full §§1–3 TTS run and repeat all existing post-generation gates. Do not move to full-book production from Take5.
 4. Keep Take5 as a complete diagnostic reference; never merge it into a later master.
+
+
+## Latest continuation checkpoint — §4, 2026-12-30
+
+§3's final paragraph in part 001 ends with an intentional ellipsis: «…выясняется из одной…». Its exact continuation is the next source paragraph in part 001: «…легенды, которую в семействе хранили по преданию — а значит, не в Ноевом ковчеге с его пятью особыми замками. Из любопытства я расскажу её так, как получил». The next paragraph in part 002 is the first portrait of Adam Sem Ham Japheth and ends «…делало его человеком необыкновеннейшим для своего времени.» These are the two paragraphs requested on 2026-12-30; together they comprise 152 words and are prepared in three complete logical turns (54 / 44 / 54 words), lexical content unchanged, stress marks only.
+
+Listener directions: Take5 was judged by the owner as generally good and at a comfortable pace. Improve articulation of «вкось» in «вкривь-вкось»; retain adjective «жерновыми» in «мельничными, жерновыми и почечными камнями»; vary pauses by logic, use selective semantic accents and light dry irony only where the text supports it. Do not reduce the overall pace across the board.
+
+Take6 generation is **NOT COMPLETE**. The first runner version failed before provider start (`KeyError: run_guarded`); the second session was cancelled because no initial text had been queued; the corrected third attempt passed guarded preflight but received `RESOURCE_CONSUMER_BUSY` before any provider audio. No Take6 WAV/MP3 is an accepted output. Do not reuse or merge those failed attempt directories. Resume only after the actual guarded `audiobooks` consumer is verifiably available; preserve the single-session/three-turn rule and run independent ASR on the final appended MP3, with the final complete source sentence checked explicitly.
+
+Scope-QA correction: Take5's ASR check of the final ten words was valid only for the 1,350-word §§1–3 sample. It did not prove complete source coverage because that sample intentionally stopped at an open sentence. Future QA must confirm the complete intended source boundary, not just the end of a frozen partial script.
