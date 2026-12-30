@@ -44,7 +44,6 @@ The take-1 WAV directory contained an additional `turn-11.wav` written before ca
 - Duration: 474.84 s (7:54.8); 857 words; 11 whole-paragraph turns.
 - MP3 SHA-256: `ef92017bf03b77cfacf1b7f126b722260f5759ee021c9b6463da62635e942c71`; bytes: 7,599,020.
 - WAV SHA-256: `390db74a2e73ee17124e4c59e4c5ca64bfed25304ae7dd563a4f83d1e331b015`.
-- FLAC SHA-256: `0f730a38ea82484c0c16b02b507cea13a6a3e26d5be3ffa23`.
 - Full MP3 fatal-error decode passed. Independent ASR and human listening have not been performed. The two hard pace failures remain explicit in `evidence/manifest.json`.
 
 Coverage: §1 complete; §2 complete (including the earlier two paragraphs); §3 paragraphs 1–6 complete. The last nine paragraphs of §3 (493 words) are not in this preview. This is offered only for audition of voice/timbre and new prose, not as the requested complete three-section recording.
