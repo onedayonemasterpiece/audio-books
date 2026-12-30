@@ -1,10 +1,12 @@
-# Editorial consistency ledger — Hippel §2 «Семья»
+# Editorial consistency ledger — Hippel §§1–3 «Имя», «Семья», «Родословное древо»
 
-**Ledger version:** 1.0  
-**Last reviewed:** 2026-12-29  
-**Scope reviewed:** §2, paragraphs 1–2 only (121 whitespace-delimited words).  
+**Ledger version:** 1.1  
+**Last reviewed:** 2026-12-30  
+**Current expanded scope:** §§1–3, 24 paragraphs and 1,350 whitespace-delimited words. Historical notes below retain their narrower per-run scope.  
 **Canonical source:** oneday onemasterpiece/idea-hub, commit dfd7a398b7518034274cb3a370b4afd9bf9a2c4f, file work/hippel-kreuz-und-querzue-ru/parts/001.md, blob ef7a70a9d4feec705f984fcb3ec89f888de2ed55.  
-**Stress-read script SHA-256:** f58d045c328bb9661522ea059325c15f7b7d5b811ddbc580b23f0cdaa8768db3.
+**Current §§1–3 stress-read script SHA-256:** 23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f.  
+**Raw §§1–3 source slice SHA-256:** 434d87305a91feb3b5fa8b4f30ad4906980db4604393a0ed1a32d8e2bbbfff02.  
+**Current 18-turn chunk-map SHA-256:** e743e16ead67bb56f9b38a25c3fb9de8c1224f15db3fa3cf6a6976a432f5d3ae.
 
 This ledger is the book-level authority for repeated names, terms, grammatical forms and pronunciation cues. Entries added for the first two paragraphs must be reused consistently in later sections, unless stronger source evidence requires a documented revision. Do not silently change the canonical lexical text.
 
@@ -72,3 +74,72 @@ The agreement map is validated for paragraphs 1–2 only. Do not infer that late
 - No case endings, gender/number agreement, lexical tokens, punctuation or sentence order were intentionally changed.
 - The resulting two-paragraph script contains 121 whitespace-delimited words and has SHA-256 f58d045c328bb9661522ea059325c15f7b7d5b811ddbc580b23f0cdaa8768db3.
 - The first split-turn candidate's independent MP3 ASR produced two substitutions: «придревнейших» → «предревнейших» and «Розентали» → «резентали». The preferred one-turn candidate retained only the compound mismatch («придревнейших» → «предревнейших»); it recognized «Розентали» correctly. Both runs preserved 121/121 words with no omissions, additions or reordering. The compound remains an ASR/pronunciation ambiguity requiring human listening, not an automatic lexical correction.
+
+
+## 7. Expanded editorial review — §§1–3 (2026-12-30)
+
+**Scope:** §1 «Имя» (83 words, 1 paragraph); §2 «Семья» (422 words, 8 paragraphs); §3 «Родословное древо» (845 words, 15 paragraphs). Total: 1,350 words in 24 paragraphs. §4 «Легенда» and translator's notes are excluded.
+
+The pinned source is still the exact `idea-hub` commit and blob named above. The working read script was checked against the source after removing only acute stress marks and Markdown emphasis. Result: lexical text unchanged; no words, sentence order, case endings or punctuation were intentionally rewritten. Script SHA-256: `23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f`. Raw source slice SHA-256: `434d87305a91feb3b5fa8b4f30ad4906980db4604393a0ed1a32d8e2bbbfff02`.
+
+### §1 «Имя»
+
+- Preserve the source's Russian letter names in `А.Б.В.` and `Э.Ю.Я.`; do not pronounce them as English letter names or read them as lexical words. This is a narrator instruction, not a lexical change.
+- Treat the masculine singular antecedent (the baron/knight/hero) consistently: masculine singular participles and predicates referring to him must agree with that antecedent.
+- Preserve the source's short, deliberately emphatic naming construction and its punctuation; do not expand it into explanatory prose.
+- If the initialism's intended letter-name reading differs from Russian alphabet names, record the correction explicitly before changing the audio script.
+
+### §2 «Семья» — extended agreement coverage
+
+Retain the decisions for paragraphs 1–2 recorded above and extend them to all eight paragraphs:
+
+| Construction / referent | Agreement or editorial rule |
+|---|---|
+| «семейство», «оно» | Neuter singular: forms such as «считало», «осталось» agree with «семейство». |
+| «Розентали», «они» | The family members are plural in this passage: predicates and participles referring to them remain plural. Preserve all source inflections of «Розенталь» / «Розентали» and «Розенхааль» as written; do not impose a new declension policy mid-text. |
+| «принадлежащими … христианами» | Instrumental plural participle agrees with instrumental plural «христианами». |
+| «молодой отпрыск», «он» | Masculine singular forms referring to the young male descendant remain masculine singular. |
+| «пожилые дамы», «молодые дамы» | Feminine plural reference; keep plural agreement in all dependent predicates and participles. |
+| «ни дамы, ни господа» | Preserve the coordinated plural subject and source predicate; do not regularize by changing the source wording. |
+
+The construction «Стоило зайти речи о Новом Завете…» remains a pinned stylistic question: retain verbatim in this take and do not silently paraphrase it.
+
+### §3 «Родословное древо» — extended grammar and syntax review
+
+| Construction / referent | Agreement or editorial rule |
+|---|---|
+| «древо», «оно» | Neuter singular: «имело», «хранилось», «изготовлено» and other predicates that refer to the tree remain neuter singular. |
+| «таблица», «она» | Feminine singular: forms such as «носила» agree with «таблица». |
+| «ветвь» | Feminine singular: forms such as «именовалась» / «звалась» agree with «ветвь». |
+| Four assessor barons | Plural predicates and participles referring to the four men remain plural. |
+| «каждый из ящичных господ» | Singular distributive head «каждый» governs singular predicate «имел». |
+| «коллегия» | Feminine singular: «постановит» agrees with «коллегия». |
+| «из рода вышло четыре ветви» | Preserve the source's quantitative construction; the neuter singular past verb is acceptable with this quantity construction. |
+| «две трети … были горбаты» | Plural agreement is retained with the human semantic antecedent. |
+| «средний замок … превосходивший … требовавший» | Both masculine singular participles modify «замок». |
+| «ключа, который … именовали» | «который» refers to «ключ»; preserve the source's construction and impersonal plural «именовали». |
+
+The long parenthetical structure ending in the narrator's «оставлю без ответа» is intentional and should remain intact. Do not lose the main clause while reading through the insertion.
+
+### Terminology, stress and pronunciation watchlist for §§1–3
+
+| Entry | Working reading / handling | Status |
+|---|---|---|
+| «Сет Кальвизий» | Working cue: «Се́та Кальви́зия». Preserve the source name and inflection; listen-check both vowels before a final pronunciation sign-off. | provisional |
+| `Seniori Familiae` | Preserve the Latin phrase in both occurrences. Do not translate, anglicize or add words. | exact Latin stress remains open |
+| «циркумфлекс» and derivatives | Working cue: циркумфле́кс; keep one form throughout. | provisional stress cue |
+| «камергерский» | Working cue: камерге́рский. | provisional stress cue |
+| «асессор» and forms | Working cue: асе́ссор; preserve the source's inflected forms. | provisional stress cue |
+| «шёффенов» | Preserve the source spelling with ё; do not normalize it to «шеффенов» or another form. | stress / historical pronunciation open |
+| «замо́к» / «замки́» / «замко́в» | Distinguish singular «замо́к» (lock) from the plural forms; preserve the author's lock/chest wordplay. | editorial distinction |
+| `5741` | Working spoken form: «пять тысяч семьсот сорок один»; do not digit-read it as separate numerals. | narrator cue; source context retained |
+
+These stress cues are a working pronunciation layer, not a claim that every proper name has been independently validated by a specialist dictionary. Open items must be checked in the actual recording; do not "correct" the pinned lexical source based solely on ASR.
+
+### Chunking plan for read-aloud delivery
+
+The 24 paragraphs are grouped into 18 sequential whole-paragraph turns. Each source paragraph appears exactly once, in source order; no sentence or paragraph is split. Each turn is 31–107 words after the paragraph-4/5 split in §2. The target is a single guarded Live session with one fixed Algenib voice. This chunk map is a transport/pacing choice only; it does not change literary paragraphing.
+
+### Audio acceptance status for this editorial revision
+
+Editorial preparation and source-fidelity checks are complete; audio acceptance is **not** complete. Three test runs were stopped after per-turn pacing checks failed; a later guarded run was rejected with `RESOURCE_CONSUMER_BUSY` before provider audio started. No final MP3 or complete three-section take is associated with this ledger revision. Do not cite this editorial update as proof that an audio master exists or has passed listening review. Human audition remains mandatory for timbre, echo/doubling, pauses and proper-name pronunciation.
