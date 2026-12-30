@@ -181,3 +181,10 @@ For any TTS take, preserve the same immutability and QA gates above. Do not infe
 - Pronunciation watch: articulate both components of «вкривь-вкось», especially the final soft consonant in «вкось». In «мельничными, жерновыми и почечными камнями», «жерновыми» is an adjective modifying «камнями»; do not change it to «жернова́ми».
 - A final MP3 may legitimately end with an ellipsis only when the frozen source scope itself ends there and a continuation has been explicitly declared. A last-N-words check is not a completeness check. Before acceptance, compare the final delivered words against the full intended canonical source range, including adjacent files and paragraph continuations. Verify that the final sentence and paragraph end are complete, or document the intentional open boundary and link its next source fragment.
 - On `RESOURCE_CONSUMER_BUSY`, do not bypass the guard, switch consumer, or try an unguarded provider path. Establish that the prior job is terminal and that the actual guarded consumer is free before retrying.
+
+
+## Take6d outcome — source-complete §4 continuation (2026-12-30)
+
+A successful Take6d run appended the two frozen §4 paragraphs after the Take5 §§1–3 diagnostic. It used one guarded `audiobooks` lease, one persistent Live session and three sequential inputs (54 / 44 / 54 words). The combined master now ends at the complete source sentence «…всё без исключения делало его человеком необыкновеннейшим для своего времени.»
+
+Technical checks: FFprobe and full fatal-error FFmpeg decode passed. Final master SHA-256 `60392569383d80d8001ffb3227e4c0b06e65f8d95ce0d2b380d9981c1c676e4c`; duration 760.330083 seconds. Take6d per-turn WPM: 93.10 / 144.90 / 107.64. Turn 2 is HOLD, so Take6d is diagnostic-only, not an accepted master. Independent ASR of the final MP3 and human listening remain outstanding. Prior same-day restore notes saying no Take6 audio existed are superseded by the Take6d record in `PRODUCTION_LESSONS_2026-12-30.md`.
