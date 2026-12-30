@@ -1,7 +1,7 @@
 # Listener review and §4 continuation — 2026-12-30
 
 **Branch:** `book/hippel`  
-**Status:** editorial preparation complete; Take6 audio generation blocked before provider output by guarded `RESOURCE_CONSUMER_BUSY`.
+**Status:** §4 editorial preparation complete; Take6e diagnostic audio exists; full final-MP3 ASR is complete but fails the strict similarity gate; pace is HOLD; human audition remains pending.
 
 ## Owner listening feedback on Take5
 
@@ -69,3 +69,23 @@ The earlier paragraph «no Take6 audio has been generated» described the state 
 The preferred candidate for listening is now Take6e (two turns: 54 / 98 words), not Take6d. The overall tempo is much more even, but turn 2 is still 121.31 WPM, slightly outside the 120-WPM outer gate. The source text is unchanged and the complete final source sentence is present. The private Kaggle package and per-turn pace/ASR evidence are linked in `PRODUCTION_LESSONS_2026-12-30.md`.
 
 Independent MP3 ASR is partial: the first segment from the full decoded final MP3 yielded 0.9515 sequence similarity (51 expected, 52 actual) with lexical differences «Жыл-был» / «Афет». The second segment was extracted but its guarded ASR lease expired before transcription. The final word is therefore not independently ASR-verified. Human audition is still pending; this is a diagnostic candidate, not an accepted master.
+
+## Superseding final-MP3 QA update — Take6e (2026-12-30)
+
+The earlier paragraph above saying ASR covered only the first segment is superseded. The complete delivered Take6e MP3 has now been independently transcribed from its decoded MP3 samples in **20/20 segments across four guarded `audiobooks` sessions**.
+
+- Asset SHA-256: `68900f1b94f29ef27c78e637d7300726798afa2e4fe292b610360666fe7322a0`; 15,079,244 bytes; mono 24 kHz; full fatal-error decode passed.
+- Independent model: `gemini-3.5-transcribe-live`, `ru-RU`, `VERBATIM`. No provider error events. The server did not emit `turn_complete`; segment transcripts were settled after eight seconds of quiet and are labelled that way in the receipts.
+- Alignment: 1,479 expected / 1,476 recognized tokens; similarity **0.968528**, below the required **0.97**. There are 48 replacement spans and no pure insertions/deletions.
+- The final ten words are contiguous and exact; final word «времени» is exact. «Жерновыми» is recognized correctly. Review-worthy items include Latin `Seniori Familiae`, the chain «Иафет»→«и Афет», «шеффенов»→«шефинов», «галуны»→«галоны», «ящичных»→«ящечных», and participle-form substitutions.
+- Signal diagnostics pass (peak −0.213 dBFS, RMS −16.867 dBFS, zero clipped samples, zero repeated exact 1-second windows).
+- Whole-master pace across 20 turns remains **10 HOLD / 3 REVIEW / 7 preferred**; Take6e turn 2 remains 121.31 WPM and HOLD.
+- Human audition has **not** been performed. Pause naturalness, Algenib continuity, echo/doubling and expressive delivery remain unverified.
+
+**Disposition: AUTOMATED_QA_FAIL; pace HOLD; not an approved master.** The 0.968528 result must not be rounded to PASS. The final ten-word boundary pass does not cancel lexical substitutions or pace failures.
+
+Private QA package (ready; complete transcripts/alignment/signal/pace evidence and file hashes):
+https://www.kaggle.com/datasets/zigomaro/hippel-take6e-final-mp3-asr-qa-20261230
+
+The separate private audio dataset remains:
+https://www.kaggle.com/datasets/zigomaro/hippel-opening-take6e-20261230
