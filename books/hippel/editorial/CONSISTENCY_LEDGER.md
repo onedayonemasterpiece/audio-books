@@ -1,7 +1,7 @@
 # Editorial consistency ledger — Hippel §§1–3 «Имя», «Семья», «Родословное древо»
 
-**Ledger version:** 1.2  
-**Last reviewed:** 2026-12-30 (post-generation ASR QA)  
+**Ledger version:** 1.3  
+**Last reviewed:** 2026-12-30 (complete Take5 final-MP3 ASR QA)  
 **Current expanded scope:** §§1–3, 24 paragraphs and 1,350 whitespace-delimited words. Historical notes below retain their narrower per-run scope.  
 **Canonical source:** oneday onemasterpiece/idea-hub, commit dfd7a398b7518034274cb3a370b4afd9bf9a2c4f, file work/hippel-kreuz-und-querzue-ru/parts/001.md, blob ef7a70a9d4feec705f984fcb3ec89f888de2ed55.  
 **Current §§1–3 stress-read script SHA-256:** 23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f.  
@@ -183,3 +183,33 @@ The 11-turn diagnostic's ten joins were measured in PCM16:
 - no exact repeated one-second windows were found, and the assembly reconstruction is byte-identical to the saved preview WAV.
 
 These measurements lower the risk of a mechanical splice discontinuity, but they do not prove that the pause sounds natural or that a click/echo is imperceptible. Human acoustic review remains open.
+
+
+## 5. Take5 independent-ASR auditory review queue (2026-12-30)
+
+The following are **ASR observations from the complete Take5 final MP3**, not editorial corrections and not proof that the narrator spoke the ASR variant. Keep every source form unchanged until direct audio review. Source text remains frozen at SHA-256 `23450ea30af71561f48a8240c0a2d9c9ef5714a4ea802d27cd5cb1209cf93c3f`.
+
+| Source text | Independent final-MP3 ASR | Required review |
+|---|---|---|
+| древнейших-придревнейших | древнейших-предревнейших | Rare compound; listen for the initial consonant and stress. Preserve the source form. |
+| считало | считала | Check audible ending against neuter-singular «семейство / оно» agreement. Do not change grammar to fit ASR. |
+| новый | новые | Check adjective ending / ASR number ambiguity in context. |
+| казалось | оказалось | Check the initial vowel and lexical identity. |
+| Божия | божьего | Check form, stress and possible ASR normalization. |
+| Seniori Familiae | phonetic Cyrillic «синьоры фамильяие» | Latin pronunciation needs specialist/editorial listening; retain Latin spelling. |
+| Сет Кальвизий | Сэт Кальвизий | Check vowel quality; retain canonical Russian spelling unless approved. |
+| ноевого | ноева | Check declension / vowel and source context. |
+| поэтому | подобным образом | Potential lexical substitution (one-to-two tokens); high-priority listen. |
+| ящичных | ящечных | Check consonant cluster and vowel; preserve the pinned source form pending listening. |
+| галуны | галоны | Check the historical term and its stress; preserve source form. |
+| Розенхааль | розенхаль | Proper-name vowel / length ambiguity; check with the same book-wide pronunciation cue. |
+| иногда (two occurrences) | инок да | Likely ASR word-boundary split; listen to both occurrences. |
+| циркумфлексерами | циркумфлексами | Check inflection and full word ending. |
+| циркумфлексеры | циркумфлексы | Check plural ending and articulation. |
+| без (two occurrences) | бес / бэс | Homophony; do not infer a lexical change from ASR alone. |
+| велит им | велитым | Likely boundary merger (two-to-one tokens); listen to the word boundary. |
+| шеффенов | шефинов | Proper-name / foreign-origin pronunciation; check source context and ledger consistency. |
+
+Additional count differences include numeric strings rendered as digits and word-boundary segmentation. The complete canonicalized alignment reports 33 replacements after normalizing dotted initials and joined numerals; there were no pure deletion or insertion spans. The final ten words were recovered contiguously and the final word «одной» was present. This supports the absence of a large truncation, but does not remove the need to review each replacement.
+
+**Rule for later sections:** do not add every ASR difference automatically to the approved spelling list. Only promote an item into the book-wide pronunciation canon after listening and a source/editorial decision. Keep source spelling, pronunciation cue, ASR output and human decision as separate fields.
