@@ -2,7 +2,7 @@
 
 ## Current outcome
 
-**Editorial preparation: complete and committed. Audio generation: blocked / not accepted.**
+**Editorial preparation: complete. Take5 generated all 18 turns and complete §§1–3; technical assembly and final-MP3 structural coverage checks passed, but pace failed and the take is diagnostic-only, not an accepted master.**
 
 The requested pilot is three consecutive numbered sections, not three short prose paragraphs and not the earlier one-minute repeat sample:
 
@@ -169,3 +169,35 @@ The later 18-turn take4 runner was statically preflighted, but the guarded provi
 A subsequent local DevCoveer tool request returned a tunnel-client polling failure; no audio side effect was attempted through another route. This is an environment access blocker, not evidence that admission has become available.
 
 **Current disposition:** the partial preview remains diagnostic-only; exact per-turn pacing of its old WAVs is UNKNOWN pending immutable input provenance; final-MP3 independent ASR is incomplete; the complete 18-turn §§1–3 take has not been generated. Resume only through the normal guarded audiobook consumer after DevCoveer access and admission recover, using a fresh unique run directory and an immutable 18-turn input snapshot.
+
+
+## Latest execution checkpoint — Take5 completed (2026-12-30)
+
+Take5 supersedes the earlier "audio generation blocked" status at the top of this restore note. The earlier attempts and partial preview below remain historical diagnostics.
+
+- Run/task ID: `52a0a2db-cc45-4227-b215-8b6efec8fd6f`; runner SHA-256: `1fb1c049edd2069bcda685c9587b6d41a05457b5316c996bc9b6462adb5914b4`.
+- Model: `gemini-3.8-live`; voice Algenib; guarded `audiobooks` consumer; one persistent session, no reconnect.
+- Exact immutable run-input snapshot SHA-256: `83cb4137b52347f827b525e775405a46cbd413f682f4393b85e9910eff81445c`.
+- All 18 turns submitted and saved, all 18 input/WAV receipts reconciled against matching text SHA and the snapshot hash.
+- Output: `algenib-sections-01-03-three-sections.mp3`; 13,517,324 bytes; 675.790 seconds; SHA-256 `645830adfaf5efb4284409f81fb61a5c7471951d4fd2ea32a173dbe544cb9d4f`.
+- Full MP3 decode passed; decoded frame count matches WAV; independent WAV reconstruction from the 18 turn WAVs and gap receipts is byte-identical. Peak −0.389 dBFS; RMS −16.261 dBFS; zero clipped samples; DC −75.822 dBFS; zero repeated exact 1-second windows.
+- 18/18 segments were independently transcribed from the decoded final MP3 with Google Live `gemini-3.5-transcribe-live`. Canonical alignment: 1,325 expected / 1,327 actual tokens, 0.97662 similarity, 1,295 equal, 33 replacements, 0 pure deletes, 0 pure inserts. Last ten words contiguous and exact; final word «одной». Structural coverage is supported; lexical review remains open. ASR segment transcripts stabilized after 8 s quiet; no server `turn_complete` event was emitted for these inputs.
+- Pace failed: median 120.59 WPM; min 90.88; max 154.85; first-to-last drift +35.13%. Nine of 18 turns exceed the outer 90–120 WPM band (turns 5, 6, 8, 11, 13, 15, 16, 17, 18); three are in review band (1, 9, 12); only six are preferred. See `PRODUCTION_LESSONS_2026-12-30.md` for the full turn-by-turn table.
+- No human listening performed; timbre continuity, echo/doubling, natural pause quality and pronunciation remain unverified.
+- **Disposition: complete diagnostic recording only, NOT MASTER.** Do not time-stretch or otherwise alter the generated pace.
+
+### Independent TTS strategy probe
+
+A two-style A/B probe was prepared for the worst Take5 source passage (§3 p10, 107 words) using `gemini-3.8-flash-tts` / Algenib. The same normal `audiobooks` guard denied admission with `RESOURCE_UNKNOWN_MODEL` before a provider request. No TTS audio was generated. The exact model needs authorized central resource-control policy registration before another attempt. Do not use an unguarded alternate path.
+
+### Private QA package
+
+Dataset status was read back as `ready`, and the remote file list confirms the MP3 plus QA evidence:
+https://www.kaggle.com/datasets/zigomaro/hippel-three-sections-algenib-take5-20261230
+
+### Next steps
+
+1. Obtain the authorized registration of `gemini-3.8-flash-tts` in the central resource-control model policy for the audiobook consumer.
+2. Re-run the same 107-word A/B sample with Algenib using TTS `speech_metadata.style` pace direction. Measure WPM, verify exact text with independent ASR, and compare timbre / pronunciation. A prompt request is not a measured pace result.
+3. Only after a successful TTS pilot, create a fresh immutable full §§1–3 TTS run and repeat all existing post-generation gates. Do not move to full-book production from Take5.
+4. Keep Take5 as a complete diagnostic reference; never merge it into a later master.
