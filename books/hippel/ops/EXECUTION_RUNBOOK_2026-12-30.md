@@ -112,3 +112,70 @@ No Take7 audio has been generated. The Take5 runner is frozen to 1,350 words / 2
 - On a failed/uncertain run, read the run receipt and provider trace before retrying. Do not replay an input if its send outcome is unknown. Use a fresh run UUID and unique output directory only after reconciling the previous attempt.
 - Preserve original output tree and per-turn WAVs. Do not mass-clean the runtime workspace while a run or audit references it.
 - Do not claim human audition or final acceptance from a provider transcript, MP3 decode or ASR report alone.
+
+## Addendum — recovery on 2026-12-31
+
+This addendum records the fresh Dec 30 Kaggle attempt discovered during the 2026-12-31 recovery, and the three subsequent host-side §2 recordings. The old Dec 27 Kaggle output was not the latest attempt.
+
+### A. Fresh Kaggle attempt, v13
+
+- Kernel: `zigomaro/hippel-gemini-live-audiobook-lab`, version 13.
+- Task UUID: `747f1162-a760-4363-b8da-86c78622c884`.
+- Kaggle accepted the push; worker status moved QUEUED → RUNNING → ERROR.
+- Secure encrypted datasets were created through the authenticated `zigomaro` profile:
+  - `zigomaro/hippel-live-cipher-747f1162a7` — `secrets.enc` + `ai_resource_control-0.1.14-py3-none-any.whl`.
+  - `zigomaro/hippel-live-key-747f1162a7` — `fernet.key`.
+- Dataset file readback succeeded. Both temporary datasets were deleted after the kernel reached terminal ERROR; subsequent inventory confirmed deletion.
+- Notebook preflight passed: authority connected, ledger matched, audiobooks enabled, `gemini-3.8-live` registered, six policy rows enabled, wrapped-key delivery ready.
+- Production admission succeeded and issued a live lease. The provider failed after `connected → content_sent → receiving` with Google GenAI `APIError`, WebSocket close code 1008. No audio was produced by v13.
+- This failure was transport-specific. The Kaggle notebook used a direct `google-genai` Live client; the already proven host workflow uses `live_interaction.provider.run`. Do not infer that the model, key or resource consumer is unavailable from the v13 result alone.
+
+### B. Restored host-side route and outputs
+
+The actual recovery reused the proven host-side route from this runbook:
+`run_guarded(consumer="audiobooks") → live_interaction.provider.run → one persistent Live WebSocket`.
+Pinned versions remained ai-resource-control 0.1.14, live-interaction 0.4.0-rc.17 (source SHA `404b013a66546a1020f3a547fd978c89571be53e`), websockets 16.1.1, model `gemini-3.8-live`, API `v1beta`, voice Aoede. The provider key remained lease-bound and Vault-delivered. No local Google API key fallback was used.
+
+Source identity for all three candidates:
+- repository `onedayonemasterpiece/idea-hub`
+- commit `dfd7a398b7518034274cb3a370b4afd9bf9a2c4f`
+- section `§ 2. Семья`
+- source blob `ef7a70a9d4feec705f984fcb3ec89f888de2ed55`
+- source text SHA-256 `83de947f429f9c14cf5a8f26bf47cc7986e2394fc8c77ac97ed4e05f88df2e86`
+- 419 normalized lexical words; 8 paragraphs.
+
+**Candidate 1 — baseline narrator instruction**
+- Task ID: `639da8d9-2167-4423-b5f4-c22177554fb6`; generated 2026-12-31 00:36:34 UTC.
+- Output root: `.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/stable-take-20261231-recovery/`.
+- WAV: 8,981,806 bytes; SHA-256 `bf48ca4c21d8a000f5f9e4d078b5a15d7a8081a5564ecfd40336248b36e02d83`.
+- FLAC SHA-256 `364aea562973ad5058cf692aed12858aa763459c9decc6c79d654dada13022a5`.
+- MP3 `export/hippel-section-02-aoede-20261231.mp3`: 3,744,044 bytes; SHA-256 `3856f064e866a501de3e68d2c21bbb5a9b4c676e668e8f6aa2a43e074606f4fc`.
+- Duration 187.12 s; measured pace 134.35 words/min. Embedded transcription similarity diagnostic 0.997613. Not accepted: pacing gate fails.
+
+**Candidate 2 — slower instruction, strongest text evidence**
+- Task ID: `75e9b4c1-b2da-4b27-bf98-7433184a8567`; generated 2026-12-31 00:40:54 UTC.
+- Output root: `.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/stable-take-20261231-recovery-slow/`.
+- WAV: 10,354,124 bytes; SHA-256 `7d19df8d1fa3b2962871dbaf2e9bee57ee219f91f7359751751a4968a48f1fbb`.
+- FLAC SHA-256 `5575158d334ebcfcf115b45e9def04df626cffbabdcc9f1aa62556b225adc3ac`.
+- MP3 `export/hippel-section-02-aoede-candidate-2-slow-20261231.mp3`: 4,315,724 bytes; SHA-256 `de4ddcad85a5f89f65eeec8725f40f0f2ae8dc90686fb35ebd88fe1235bf3573`.
+- Duration 215.71 s; measured pace 116.55 words/min. Embedded output transcript contains 419 normalized words; diagnostic SequenceMatcher similarity 1.000000. Independent ASR and human listening were not run.
+- Preferred current candidate for listening/text review because it has the strongest returned transcript, but it still fails the strict 105–112 words/min pace gate.
+
+**Candidate 3 — slower instruction, transcription absent**
+- Task ID: `fdf7bd46-423d-4d01-b8b2-5771951b20b6`; generated 2026-12-31 00:45:08 UTC.
+- Output root: `.devcoveer/runtime-tmp/hippel-secure-zigomaro-20261227/stable-take-20261231-recovery-slower/`.
+- WAV: 10,575,404 bytes; SHA-256 `c72c346ac1d34e6ec86ebe6503b06003507ac43b6734ef607f1fa58efaa645fd`.
+- FLAC SHA-256 `f9207e58bc3fa431c808f3ffbaadc5ce2d3bf9380142f70f5c8d2db3b18e48e3`.
+- MP3 `export/hippel-section-02-aoede-candidate-3-slower-20261231.mp3`: 4,407,884 bytes; SHA-256 `ea6bbf582e0151294067d4dd9472d1f821d05bc07fca6d169cc711aec7c88d7b`.
+- Duration 220.32 s; measured pace 114.11 words/min. No output transcription returned, so lexical validation is unavailable. Not accepted.
+
+### C. Resource closure and disposition
+
+Read-only production checks after the host runs showed:
+- `audiobooks` remained enabled with `concurrent_limit=1`, `binding_limit=1`.
+- Each host run's Live lease reached terminal state `released`; the most recent post-run snapshot at 2026-12-31 00:48:30 UTC showed no active Live leases and no blocking workload attempts.
+- No manual lease release or database mutation was performed.
+
+Disposition: the host-side generation route is restored and verified by three fresh `audio_generated` receipts. Candidate 2 is the best current review candidate, not an accepted master. All three are outside the 105–112 words/min acceptance band; independent ASR and human listening remain outstanding. Do not silently time-stretch these candidates. A further generation should be attempted only with a measured pace-control strategy and its own task ID/output directory.
+
+Security: temporary Kaggle datasets from v13 were deleted and verified absent. The local encrypted authority files used for host runs are mode 0600 and are runtime-only; never commit them, plaintext authority values, provider keys or environment dumps.
